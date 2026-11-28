@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Life Manager</title>
+<!-- โหลดฟอนต์ Plus Jakarta Sans สำหรับตัวเลข/ภาษาอังกฤษ และ Noto Sans Thai สำหรับภาษาไทย -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   Design Tokens: Soft Editorial Monochrome (ดำ–ขาวนวลสบายตา ลดแสงสะท้อน)
+   ========================================================================== */
+:root{
+  --bg:#f5f5f4;              /* พื้นหลังสีขาวนวล Alabaster */
+  --surface:#ffffff;         /* การ์ดสีขาวสะอาด */
+  --well:#f2f2f1;            /* ช่องกรอกข้อมูลสีเทาอ่อนละมุน */
+  --well-hover:#e8e8e6;
+  --ink:#18181b;             /* สีตัวอักษรหลัก Charcoal เข้มนุ่มตา */
+  --ink-2:#52525b;           /* สีตัวอักษรรอง */
+  --mute:#71717a;            /* สีคำอธิบายจาง */
+  --line:#e7e5e4;            /* เส้นขอบบางเฉียบ 1px */
+  --line-strong:#d4d4d8;
+  --accent:#18181b;
+  --accent-soft:#27272a;
+  --danger:#b91c1c;
+  --danger-bg:#fef2f2;
+  --sh-sm:0 1px 2px rgba(24,24,27,.04);
+  --sh-md:0 4px 16px -2px rgba(24,24,27,.05),0 1px 3px rgba(24,24,27,.04);
+  --sh-lg:0 14px 34px -6px rgba(24,24,27,.14),0 4px 12px -2px rgba(24,24,27,.06);
+  --r-card:22px;
+  --r-in:14px;
+}
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  -webkit-tap-highlight-color:transparent;
+}
+
+html,body{
+  max-width:100%;
+  overflow-x:hidden;
+}
+
+body{
+  font-family:'Plus Jakarta Sans','Noto Sans Thai',system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:15px;
+  line-height:1.5;
+  padding-bottom:calc(108px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums; /* จัดตัวเลขราคาและสถิติให้ตรงแนว */
+}
+
+.app{
+  max-width:520px;
+  margin:0 auto;
+  position:relative;
+}
+
+/* ==========================================================================
+   Header (ส่วนหัวโทนชาร์โคลไล่เฉดนุ่ม พร้อมวงแหวนเรขาคณิตจางๆ)
+   ========================================================================== */
+header{
+  position:relative;
+  background:linear-gradient(155deg,#18181b 0%,#232327 65%,#2c2c31 100%);
+  color:#fafafa;
+  overflow:hidden;
+  border-radius:0 0 30px 30px;
+  padding:34px 22px 66px;
+}
+header::before{
+  content:'';
+  position:absolute;
+  right:-60px;top:-70px;
+  width:240px;height:240px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.08);
+  background:radial-gradient(circle,rgba(255,255,255,.06) 0%,transparent 70%);
+  pointer-events:none;
+}
+header::after{
+  content:'';
+  position:absolute;
+  right:20px;bottom:-90px;
+  width:200px;height:200px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.05);
+  pointer-events:none;
+}
+.brand{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  z-index:1;
+}
+.brand-left{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.logo{
+  width:46px;height:46px;
+  border-radius:15px;
+  background:linear-gradient(145deg,#ffffff,#e4e4e7);
+  display:grid;
+  place-items:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 #fff;
+  flex:none;
+}
+.logo svg{
+  width:24px;height:24px;
+  stroke:#18181b;
+  fill:none;
+  stroke-width:2.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.brand h1{
+  font-size:20px;
+  font-weight:700;
+  letter-spacing:-.02em;
+  line-height:1.2;
+}
+.brand .tag{
+  font-size:12px;
+  color:#a1a1aa;
+  margin-top:2px;
+  letter-spacing:.04em;
+}
+.status-pill{
+  font-size:11.5px;
+  font-weight:600;
+  color:#e4e4e7;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);
+  padding:6px 12px;
+  border-radius:99px;
+  backdrop-filter:blur(8px);
+  white-space:nowrap;
+}
+
+main{
+  position:relative;
+  margin-top:-42px;
+  padding:0 16px;
+  z-index:2;
+}
+
+/* ==========================================================================
+   Cards & Layout Structure
+   ========================================================================== */
+.card{
+  background:var(--surface);
+  border-radius:var(--r-card);
+  padding:16px 18px;
+  margin:12px 0;
+  box-shadow:var(--sh-md);
+  border:1px solid var(--line);
+  transition:border-color .2s,box-shadow .2s;
+}
+.card.head{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 18px;
+  background:rgba(255,255,255,.96);
+  backdrop-filter:blur(10px);
+}
+.card.today{
+  border-color:var(--ink);
+  box-shadow:0 0 0 1px var(--ink),var(--sh-md);
+}
+.ico{
+  width:20px;height:20px;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.85;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  flex:none;
+}
+.sec{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin:22px 4px 10px;
+}
+.sec-ico{
+  width:34px;height:34px;
+  border-radius:11px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  display:grid;
+  place-items:center;
+  color:var(--ink);
+  box-shadow:var(--sh-sm);
+  flex:none;
+}
+.sec b{
+  font-size:16px;
+  font-weight:700;
+  letter-spacing:-.01em;
+  display:block;
+}
+.sec small{
+  display:block;
+  color:var(--mute);
+  font-size:12px;
+  margin-top:1px;
+}
+.row{display:flex;gap:8px;align-items:center}
+.grow{flex:1;min-width:0}
+.title{font-weight:600;color:var(--ink)}
+.mute{color:var(--mute);font-size:12.5px}
+.inner{
+  background:var(--well);
+  border:1px solid rgba(0,0,0,.03);
+  border-radius:16px;
+  padding:12px 14px;
+}
+
+/* ==========================================================================
+   Inputs, Textareas & Field Boxes
+   ========================================================================== */
+input,textarea,select{
+  font:inherit;
+  color:var(--ink);
+  background:var(--well);
+  border:1px solid transparent;
+  border-radius:var(--r-in);
+  padding:10px 13px;
+  width:100%;
+  outline:none;
+  transition:border-color .18s,background-color .18s,box-shadow .18s;
+}
+input::placeholder,textarea::placeholder{color:#9ca3af}
+input:focus,textarea:focus{
+  background:var(--surface);
+  border-color:var(--line-strong);
+  box-shadow:0 0 0 3px rgba(24,24,27,.06);
+}
+input.name{
+  background:transparent;
+  padding:4px 6px;
+  font-weight:600;
+  font-size:15.5px;
+  border-radius:10px;
+}
+input.name:hover{background:var(--well)}
+input.name:focus{background:var(--surface);border-color:var(--line-strong)}
+textarea{
+  min-height:74px;
+  resize:vertical;
+  margin-top:10px;
+  line-height:1.55;
+  font-size:14px;
+}
+input[type=number],input[type=time],input[type=date]{min-width:0}
+input.pill{
+  width:auto;
+  text-align:center;
+  padding:7px 12px;
+  border-radius:99px;
+  font-weight:600;
+}
+
+.field-box{
+  background:var(--well);
+  border-radius:14px;
+  padding:8px 12px;
+  border:1px solid transparent;
+  transition:.18s;
+}
+.field-box:focus-within{
+  background:var(--surface);
+  border-color:var(--line-strong);
+  box-shadow:0 0 0 3px rgba(24,24,27,.05);
+}
+.field-box label{
+  display:block;
+  font-size:11px;
+  font-weight:600;
+  color:var(--mute);
+  margin-bottom:2px;
+}
+.field-box input{
+  background:transparent;
+  padding:2px 0;
+  border:0;
+  box-shadow:none;
+  border-radius:0;
+  font-weight:600;
+  font-size:14px;
+}
+.field-box input:focus{box-shadow:none;background:transparent}
+
+/* Custom Checkbox */
+input[type=checkbox]{
+  appearance:none;
+  -webkit-appearance:none;
+  width:22px;height:22px;
+  border-radius:7px;
+  border:1.8px solid #c4c4c8;
+  background:var(--surface);
+  padding:0;
+  flex:none;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition:all .18s cubic-bezier(.34,1.56,.64,1);
+}
+input[type=checkbox]:hover:not(:disabled){border-color:var(--ink)}
+input[type=checkbox]:checked{
+  background:var(--accent);
+  border-color:var(--accent);
+  transform:scale(1.03);
+}
+input[type=checkbox]:checked::after{
+  content:'';
+  width:5px;height:10px;
+  border:solid #fff;
+  border-width:0 2px 2px 0;
+  transform:rotate(45deg) translate(-1px,-1px);
+}
+input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
+
+/* ==========================================================================
+   Buttons, Chips & Segments
+   ========================================================================== */
+button{
+  font:inherit;
+  font-weight:600;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--ink);
+  border-radius:99px;
+  padding:9px 16px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  transition:all .16s ease;
+}
+button:hover{background:var(--well);border-color:var(--line-strong)}
+button:active{transform:scale(.97)}
+button.p{
+  background:var(--accent);
+  color:#fff;
+  border-color:var(--accent);
+  box-shadow:0 4px 12px rgba(24,24,27,.18);
+}
+button.p:hover{background:var(--accent-soft);border-color:var(--accent-soft)}
+button.sm{padding:6px 12px;font-size:12.5px}
+button.x{
+  background:transparent;
+  color:var(--mute);
+  border-color:transparent;
+  width:30px;height:30px;
+  padding:0;
+  border-radius:10px;
+  font-size:13px;
+  flex:none;
+}
+button.x:hover{background:var(--danger-bg);color:var(--danger)}
+button.fw{width:100%;padding:13px 16px;font-weight:600}
+button.ghost{background:var(--well);border-color:transparent;color:var(--ink-2)}
+button.ghost:hover{background:var(--well-hover);color:var(--ink)}
+
+/* Day Chips */
+.chips{display:flex;gap:6px;justify-content:space-between;margin:12px 0}
+.chip{
+  flex:1;max-width:42px;height:36px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  background:var(--well);
+  color:var(--ink-2);
+  font-size:12.5px;
+  font-weight:600;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:all .16s ease;
+  user-select:none;
+}
+.chip:hover{background:var(--well-hover)}
+.chip.on{
+  background:var(--accent);
+  color:#fff;
+  box-shadow:0 4px 10px rgba(24,24,27,.18);
+}
+
+/* Segmented Controls */
+.seg{display:flex;background:var(--well);border-radius:15px;padding:4px;gap:4px}
+.seg div{
+  flex:1;text-align:center;padding:9px;
+  border-radius:11px;cursor:pointer;
+  font-weight:600;font-size:13.5px;
+  color:var(--mute);transition:.18s;
+}
+.seg div.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-sm)}
+
+.rng{display:flex;gap:3px;background:var(--well);padding:3px;border-radius:99px}
+.rng span{
+  padding:4px 9px;border-radius:99px;
+  font-size:11.5px;font-weight:600;
+  cursor:pointer;color:var(--mute);transition:.16s;
+}
+.rng span.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-sm)}
+
+/* Progress Bar */
+.bar{height:6px;background:var(--well);border-radius:99px;overflow:hidden;margin:10px 0 8px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .35s cubic-bezier(.22,1,.36,1)}
+
+/* Workout Squircle Sets */
+.sets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.set{
+  width:38px;height:38px;
+  border-radius:13px;
+  border:1.5px solid var(--line-strong);
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  font-weight:600;
+  font-size:13.5px;
+  color:var(--ink-2);
+  user-select:none;
+  transition:all .16s cubic-bezier(.34,1.56,.64,1);
+  background:var(--surface);
+}
+.set:hover{border-color:var(--ink);background:var(--well)}
+.set.on{
+  background:var(--accent);
+  color:#fff;
+  border-color:var(--accent);
+  box-shadow:0 4px 10px rgba(24,24,27,.18);
+  transform:translateY(-1px);
+}
+
+.done{text-decoration:line-through;color:var(--mute)}
+.lv{
+  background:var(--well);
+  color:var(--ink);
+  border:1px solid var(--line-strong);
+  border-radius:99px;
+  padding:3px 10px;
+  font-size:11.5px;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+/* Shopping Summary Banner */
+.total{
+  background:linear-gradient(145deg,#18181b 0%,#27272a 100%);
+  color:#fafafa;
+  border-radius:22px;
+  padding:20px;
+  margin:12px 0;
+  box-shadow:0 12px 28px -6px rgba(24,24,27,.24);
+  position:relative;
+  overflow:hidden;
+}
+.total::after{
+  content:'';
+  position:absolute;
+  right:-30px;top:-30px;
+  width:130px;height:130px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.08);
+  pointer-events:none;
+}
+.total b{
+  font-size:32px;
+  font-weight:700;
+  letter-spacing:-.03em;
+  display:block;
+  margin:2px 0 12px;
+}
+.total .mute{color:#a1a1aa}
+.total-foot{
+  display:flex;
+  justify-content:space-between;
+  padding-top:12px;
+  border-top:1px solid rgba(255,255,255,.1);
+  font-size:12.5px;
+  color:#d4d4d8;
+}
+
+/* Composer Add Bar */
+.add{
+  display:flex;
+  gap:8px;
+  margin:14px 0;
+  background:var(--surface);
+  padding:6px;
+  border-radius:18px;
+  border:1px solid var(--line);
+  box-shadow:var(--sh-sm);
+}
+.add input{background:transparent;border:0;box-shadow:none;padding:8px 12px}
+.add input:focus{background:transparent;box-shadow:none}
+.add button{border-radius:13px;padding:9px 16px;flex:none}
+
+.sub{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.badge-today{
+  font-size:11px;
+  font-weight:600;
+  background:var(--ink);
+  color:#fff;
+  padding:2px 8px;
+  border-radius:99px;
+  margin-left:6px;
+}
+
+/* Expense Categories & Dashboard Grid */
+.cats{display:flex;gap:8px;justify-content:space-between}
+.cat{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  padding:12px 4px;
+  border-radius:16px;
+  background:var(--well);
+  color:var(--ink-2);
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:.16s;
+}
+.cat:hover{background:var(--well-hover)}
+.cat.on{background:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(24,24,27,.18)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:2px 0 4px}
+.up{
+  display:inline-flex;
+  align-items:center;
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--ink-2);
+  background:var(--surface);
+  border:1px solid var(--line);
+  padding:1px 7px;
+  border-radius:99px;
+}
+
+/* ==========================================================================
+   Floating Frosted Bottom Navigation Dock
+   ========================================================================== */
+nav{
+  position:fixed;
+  left:50%;
+  transform:translateX(-50%);
+  bottom:calc(12px + env(safe-area-inset-bottom));
+  width:calc(100% - 28px);
+  max-width:492px;
+  background:rgba(255,255,255,.88);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(228,228,231,.9);
+  border-radius:24px;
+  box-shadow:0 10px 30px -5px rgba(24,24,27,.12),0 2px 6px rgba(24,24,27,.04);
+  display:flex;
+  padding:6px;
+  gap:4px;
+  z-index:5;
+}
+nav button{
+  flex:1;
+  border:0;
+  background:transparent;
+  border-radius:18px;
+  font-size:11px;
+  font-weight:500;
+  padding:7px 2px;
+  color:var(--mute);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+}
+nav button:hover{background:rgba(24,24,27,.04);color:var(--ink)}
+nav button.on{
+  background:var(--ink);
+  color:#fff;
+  font-weight:600;
+  box-shadow:0 4px 12px rgba(24,24,27,.2);
+}
+nav button.on .ico{stroke-width:2.2}
+
+/* ==========================================================================
+   Bottom Sheet Modal
+   ========================================================================== */
+#sheet{
+  position:fixed;
+  inset:0;
+  background:rgba(24,24,27,.4);
+  backdrop-filter:blur(3px);
+  z-index:10;
+  display:none;
+  align-items:flex-end;
+  justify-content:center;
+}
+#sheet.show{display:flex;animation:fadeIn .18s ease}
+.sheetbox{
+  background:var(--surface);
+  width:100%;
+  max-width:520px;
+  border-radius:28px 28px 0 0;
+  padding:12px 20px calc(24px + env(safe-area-inset-bottom));
+  max-height:92vh;
+  overflow:auto;
+  box-shadow:var(--sh-lg);
+  animation:slideUp .24s cubic-bezier(.22,1,.36,1);
+}
+.handle{width:38px;height:4px;border-radius:99px;background:var(--line-strong);margin:0 auto 14px}
+.big-amt{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.list-i{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.list-i:first-child{border-top:0;padding-top:2px}
+.list-i:last-child{padding-bottom:2px}
+.exp-badge{
+  width:36px;height:36px;
+  border-radius:12px;
+  background:var(--well);
+  display:grid;
+  place-items:center;
+  color:var(--ink);
+  flex:none;
+}
+
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-left">
+        <div class="logo">
+          <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 6.5"/></svg>
+        </div>
+        <div>
+          <h1>Life Manager</h1>
+          <div class="tag">Plan · Track · Achieve</div>
+        </div>
+      </div>
+      <div class="status-pill" id="topDate"></div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main id="app"></main>
+</div>
+
+<!-- Floating Navigation Dock -->
+<nav id="nav"></nav>
+
+<!-- Expense Bottom Sheet -->
+<div id="sheet"></div>
+
+<script>
+// รายชื่อวันภาษาไทยและชุดไอคอน SVG แบบเส้นคม
+const DAYS=['อา','จ','อ','พ','พฤ','ศ','ส'];
+const IC={
+  routine:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+  workout:'<path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/>',
+  project:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
+  shop:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.5 12h11L21 7H6"/>',
+  skill:'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.3l-5.5 3 1-6.2L3 9.7l6.2-.9z"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  food:'<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>',
+  car:'<path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM7 13h.01M17 13h.01"/>',
+  bag:'<path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/>',
+  house:'<path d="M3 11l9-8 9 8v10H3z"/>',
+  dots:'<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/>'
+};
+
+const ico=(k,cls='')=>`<svg class="ico ${cls}" viewBox="0 0 24 24">${IC[k]}</svg>`;
+const TABS=[['routine','งานประจำ'],['workout','ออกกำลัง'],['project','โปรเจค'],['shop','ซื้อของ'],['skill','สกิล']];
+const CATS=[['อาหาร','food'],['เดินทาง','car'],['ช้อปปิ้ง','bag'],['ที่พัก','house'],['อื่นๆ','dots']];
+const CAT_MAP=Object.fromEntries(CATS);
+
+// ฟังก์ชันช่วยเหลือสำหรับ ID, Escape HTML, วันที่ และตัวเลข
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const todayStr=()=>ds(new Date());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmt=n=>Number(n||0).toLocaleString('th-TH',{maximumFractionDigits:2});
+
+// ข้อมูลเริ่มต้น (Seed Data)
+const SEED={
+  routines:[{id:uid(),title:'ซักผ้า',days:[0],time:'09:00',alarm:30,note:'แยกผ้าขาว/สี',done:{}}],
+  workouts:[{id:uid(),name:'วันจันทร์ – อก/ไหล่',ex:[{id:uid(),name:'ดัมเบลล์เพรส',sets:4,reps:'10',done:0},{id:uid(),name:'วิดพื้น',sets:3,reps:'15',done:0}]}],
+  projects:[{id:uid(),title:'บทความ HBR',due:'',note:'',tasks:['หาข้อมูล','ทำสคริป','ทำสไลด์','ทำรายงาน','พรีเซ็น'].map(t=>({id:uid(),title:t,done:false,note:''}))}],
+  shop:[{id:uid(),name:'ไข่ไก่',price:120,qty:1,bought:false},{id:uid(),name:'ข้าวสาร',price:180,qty:1,bought:false}],
+  skills:[{id:uid(),name:'ทำข้าวผัด',count:0,notes:'',log:[]}],
+  exp:[],
+  range:'7',
+  tab:'routine'
+};
+
+// โหลดข้อมูลจาก localStorage ('lifeapp') พร้อมตรวจสอบความถูกต้องของโครงสร้าง
+let S;
+try{
+  S=JSON.parse(localStorage.getItem('lifeapp')||'null');
+}catch(e){
+  S=null;
+}
+if(!S || typeof S!=='object') S=SEED;
+S.routines=Array.isArray(S.routines)?S.routines:SEED.routines;
+S.workouts=Array.isArray(S.workouts)?S.workouts:SEED.workouts;
+S.projects=Array.isArray(S.projects)?S.projects:SEED.projects;
+S.shop=Array.isArray(S.shop)?S.shop:SEED.shop;
+S.skills=Array.isArray(S.skills)?S.skills:SEED.skills;
+S.exp=Array.isArray(S.exp)?S.exp:[];
+S.range=S.range||'7';
+S.tab=TABS.some(t=>t[0]===S.tab)?S.tab:'routine';
+
+const save=()=>{
+  try{
+    const o={};
+    for(const k in S) if(k[0]!=='_') o[k]=S[k];
+    localStorage.setItem('lifeapp',JSON.stringify(o));
+  }catch(e){}
+};
+
+const open={};
+const X={open:false,type:'out',cat:'อาหาร',amt:'',date:'',note:''};
+
+/* ==========================================================================
+   iCalendar (.ics) Export System
+   ========================================================================== */
+const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+const BYDAY=['SU','MO','TU','WE','TH','FR','SA'];
+const dtLocal=(d,t)=>ds(d).replace(/-/g,'')+'T'+t.replace(':','')+'00';
+
+function nextDate(days){
+  const d=new Date();
+  for(let i=0;i<8;i++){
+    if(days.includes(d.getDay())) return d;
+    d.setDate(d.getDate()+1);
+  }
+  return d;
+}
+
+function routineEvent(r){
+  if(!r.days.length) return '';
+  return [
+    'BEGIN:VEVENT',
+    'UID:'+r.id+'@lifeapp',
+    'DTSTAMP:'+dtLocal(new Date(),'00:00'),
+    'DTSTART:'+dtLocal(nextDate(r.days),r.time||'09:00'),
+    'DURATION:PT30M',
+    'RRULE:FREQ=WEEKLY;BYDAY='+r.days.map(x=>BYDAY[x]).join(','),
+    'SUMMARY:'+icsEsc(r.title),
+    'DESCRIPTION:'+icsEsc(r.note),
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:'+icsEsc(r.title),
+    'TRIGGER:-PT'+(r.alarm||0)+'M',
+    'END:VALARM',
+    'END:VEVENT'
+  ].join('\r\n');
+}
+
+function projectEvent(p){
+  if(!p.due) return '';
+  const d=new Date(p.due+'T00:00:00'),n=addDays(d,1),c=x=>ds(x).replace(/-/g,'');
+  return [
+    'BEGIN:VEVENT',
+    'UID:'+p.id+'@lifeapp',
+    'DTSTAMP:'+dtLocal(new Date(),'00:00'),
+    'DTSTART;VALUE=DATE:'+c(d),
+    'DTEND;VALUE=DATE:'+c(n),
+    'SUMMARY:'+icsEsc('ส่งงาน: '+p.title),
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:'+icsEsc(p.title),
+    'TRIGGER:-P1D',
+    'END:VALARM',
+    'END:VEVENT'
+  ].join('\r\n');
+}
+
+async function exportIcs(events,name){
+  const ev=events.filter(Boolean);
+  if(!ev.length) return toast('ยังไม่มีอะไรให้ส่งออก (เลือกวัน/กำหนดส่งก่อน)');
+  const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LifeApp//TH','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n');
+  try{
+    if(typeof claude!=='undefined' && claude.use){
+      const dl=await claude.use('downloads');
+      if(dl){
+        await dl.save({filename:name+'.ics',data:new Blob([text],{type:'text/calendar'})});
+        return toast('บันทึกไฟล์แล้ว เปิดไฟล์ .ics เพื่อเพิ่มลงปฏิทิน');
+      }
+    }
+  }catch(e){}
+  try{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([text],{type:'text/calendar'}));
+    a.download=name+'.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return toast('ดาวน์โหลดไฟล์ .ics แล้ว');
+  }catch(e){}
+  S._ics=text;
+  render();
+}
+
+// Toast Notification (ไม่ใช้ alert() เด็ดขาด)
+let tt;
+function toast(m){
+  let t=document.getElementById('toast');
+  if(!t){
+    t=document.createElement('div');
+    t.id='toast';
+    t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#18181b;color:#fff;padding:10px 18px;border-radius:99px;font-size:13px;font-weight:500;z-index:20;box-shadow:0 10px 25px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1)';
+    document.body.append(t);
+  }
+  t.textContent=m;
+  t.style.display='block';
+  clearTimeout(tt);
+  tt=setTimeout(()=>t.style.display='none',2800);
+}
+
+/* ==========================================================================
+   Skill Level Calculation
+   ========================================================================== */
+const LV=[[0,'มือใหม่'],[3,'ฝึกหัด'],[10,'คล่อง'],[25,'เชี่ยวชาญ'],[50,'เซียน']];
+function lvl(c){
+  let i=0;
+  LV.forEach((l,k)=>{if(c>=l[0])i=k});
+  const nx=LV[i+1];
+  return{i:i+1,name:LV[i][1],cur:c-LV[i][0],need:nx?nx[0]-LV[i][0]:0,max:!nx};
+}
+
+/* ==========================================================================
+   Analytics & SVG Charts
+   ========================================================================== */
+const rangeDays=()=>S.range==='all'?365:+S.range;
+function actOn(date){
+  let n=0;
+  S.routines.forEach(r=>{if(r.done && r.done[date])n++});
+  S.skills.forEach(k=>{if(Array.isArray(k.log))n+=k.log.filter(x=>x===date).length});
+  return n;
+}
+function expOn(date){
+  return S.exp.filter(e=>e.type==='out'&&e.date===date).reduce((a,e)=>a+e.amt,0);
+}
+function sumRange(fn,end,n){
+  let t=0;
+  for(let i=0;i<n;i++) t+=fn(ds(addDays(end,-i)));
+  return t;
+}
+function pct(cur,prev){return prev>0?Math.round((cur-prev)/prev*100):null}
+function trendTxt(p){return p===null?'':`<span class="up">${p>=0?'↑':'↓'} ${Math.abs(p)}%</span>`}
+
+function bars(fn){
+  const v=[];
+  for(let i=6;i>=0;i--) v.push(fn(ds(addDays(new Date(),-i))));
+  const m=Math.max(1,...v);
+  return `<svg viewBox="0 0 74 34" width="74" height="34">${v.map((x,i)=>{
+    const h=Math.max(3,x/m*30);
+    return `<rect x="${i*10.5+1}" y="${34-h}" width="7" height="${h}" rx="2.5" fill="${i===6?'#18181b':'#d4d4d8'}"/>`;
+  }).join('')}</svg>`;
+}
+
+function line(){
+  const pts=[],lb=[];
+  for(let i=6;i>=0;i--){
+    const d=addDays(new Date(),-i);
+    pts.push(actOn(ds(d)));
+    lb.push(DAYS[d.getDay()]);
+  }
+  const m=Math.max(1,...pts),W=190,H=82,xs=i=>12+i*(W-24)/6,ys=v=>H-10-v/m*(H-24);
+  const path=pts.map((v,i)=>(i?'L':'M')+xs(i)+' '+ys(v)).join('');
+  return `<svg viewBox="0 0 ${W} ${H+16}" width="100%">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18181b" stop-opacity=".14"/><stop offset="1" stop-color="#18181b" stop-opacity="0"/></linearGradient></defs>
+    <line x1="12" y1="${H-10}" x2="${W-12}" y2="${H-10}" stroke="#e4e4e7" stroke-dasharray="2 2" stroke-width="1"/>
+    <path d="${path}L${xs(6)} ${H-10}L${xs(0)} ${H-10}Z" fill="url(#g)"/>
+    <path d="${path}" stroke="#18181b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    ${pts.map((v,i)=>`<circle cx="${xs(i)}" cy="${ys(v)}" r="${i===6?3.2:2.4}" fill="${i===6?'#18181b':'#fff'}" stroke="#18181b" stroke-width="1.6"/>`).join('')}
+    ${lb.map((t,i)=>`<text x="${xs(i)}" y="${H+10}" font-size="8.5" font-weight="${i===6?'700':'500'}" text-anchor="middle" fill="${i===6?'#18181b':'#71717a'}">${t}</text>`).join('')}
+  </svg>`;
+}
+
+function ring(p){
+  const r=40,c=2*Math.PI*r;
+  return `<svg viewBox="0 0 100 100" width="104" height="104" style="display:block;margin:4px auto">
+    <circle cx="50" cy="50" r="${r}" stroke="#e4e4e7" stroke-width="8" fill="none"/>
+    <circle cx="50" cy="50" r="${r}" stroke="#18181b" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 50 50)"/>
+    <text x="50" y="56" font-size="20" font-weight="700" text-anchor="middle" fill="#18181b">${p}%</text>
+  </svg>`;
+}
+
+function dash(){
+  const n=rangeDays(),end=new Date();
+  let exp=0,done=0;
+  S.routines.forEach(r=>{
+    for(let i=0;i<n;i++){
+      const d=addDays(end,-i);
+      if(r.days.includes(d.getDay())){
+        exp++;
+        if(r.done && r.done[ds(d)]) done++;
+      }
+    }
+  });
+  const p=exp?Math.round(done/exp*100):0;
+  const e1=sumRange(expOn,end,n),e0=sumRange(expOn,addDays(end,-n),n);
+  const a1=sumRange(actOn,end,n),a0=sumRange(actOn,addDays(end,-n),n);
+  const all=S.range==='all';
+  return `<div class="card">
+    <div class="row" style="margin-bottom:14px">
+      ${ico('chart')}<b class="grow" style="font-size:15.5px">สรุปภาพรวม</b>
+      <div class="rng">${[['7','7 วัน'],['30','30 วัน'],['90','90 วัน'],['all','ทั้งหมด']].map(r=>`<span class="${S.range===r[0]?'on':''}" data-act="range" data-r="${r[0]}">${r[1]}</span>`).join('')}</div>
+    </div>
+    <div class="grid2">
+      <div class="inner">
+        <div class="mute" style="font-weight:600">ทำงานประจำครบ</div>
+        ${ring(p)}
+        <div class="mute" style="text-align:center">${done}/${exp} ครั้ง</div>
+      </div>
+      <div class="inner" style="display:flex;flex-direction:column;justify-content:space-between">
+        <div class="mute" style="font-weight:600">แนวโน้ม 7 วัน</div>
+        ${line()}
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="inner">
+        <div class="mute" style="font-weight:600">ค่าใช้จ่าย</div>
+        <div class="big">฿${fmt(e1)}</div>
+        <div class="row"><span class="grow">${all?'':trendTxt(pct(e1,e0))}</span>${bars(expOn)}</div>
+      </div>
+      <div class="inner">
+        <div class="mute" style="font-weight:600">กิจกรรมรวม</div>
+        <div class="big">${a1} ครั้ง</div>
+        <div class="row"><span class="grow">${all?'':trendTxt(pct(a1,a0))}</span>${bars(actOn)}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ==========================================================================
+   Views (5 Main Tabs + Expense Bottom Sheet)
+   ========================================================================== */
+const sec=(k,t,s)=>`<div class="sec"><div class="sec-ico">${ico(k)}</div><div><b>${t}</b><small>${s}</small></div></div>`;
+
+// Tab 1: งานประจำ
+function vRoutine(){
+  const td=todayStr(),dow=new Date().getDay();
+  let h=`<div class="card head">${ico('cal')}<b style="font-size:14.5px">${new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b></div>`;
+  h+=sec('routine','งานประจำ','เลือกวัน เวลา และแจ้งเตือนล่วงหน้า เพื่อส่งออกเข้าปฏิทิน (.ics)');
+  S.routines.forEach(r=>{
+    const isToday=r.days.includes(dow),dn=r.done && r.done[td];
+    h+=`<div class="card ${isToday?'today':''}" data-id="${r.id}">
+      <div class="row">
+        <input type="checkbox" ${dn?'checked':''} data-act="rdone" ${isToday?'':'disabled'}>
+        <input class="grow name ${dn?'done':''}" value="${esc(r.title)}" data-f="routines.title">
+        ${isToday?'<span class="badge-today">วันนี้</span>':''}
+        <button class="x" data-act="rdel" title="ลบ">✕</button>
+      </div>
+      <div class="chips">${DAYS.map((d,i)=>`<div class="chip ${r.days.includes(i)?'on':''}" data-act="rday" data-d="${i}">${d}</div>`).join('')}</div>
+      <div class="grid2">
+        <div class="field-box"><label>เวลา</label><input type="time" value="${r.time}" data-f="routines.time"></div>
+        <div class="field-box"><label>เตือนล่วงหน้า (นาที)</label><input type="number" min="0" value="${r.alarm}" data-f="routines.alarm"></div>
+      </div>
+      <textarea placeholder="รายละเอียดเพิ่มเติม..." data-f="routines.note">${esc(r.note)}</textarea>
+      <div class="row" style="margin-top:12px">
+        <span class="mute grow">ทำสำเร็จแล้ว ${Object.keys(r.done||{}).length} ครั้ง</span>
+        <button class="sm ghost" data-act="rics">${ico('cal')} ลงปฏิทิน</button>
+      </div>
+    </div>`;
+  });
+  h+=`<div class="add"><input id="newR" class="grow" data-enter="radd" placeholder="เพิ่มงานประจำ เช่น ล้างห้องน้ำ"><button class="p" data-act="radd">เพิ่ม</button></div>`;
+  if(S.routines.length) h+=`<button class="fw" data-act="rall" style="margin-top:6px">${ico('cal')} ส่งออกทั้งหมดเข้าปฏิทิน (.ics)</button>`;
+  if(S._ics) h+=`<div class="card"><div class="mute">แตะเพื่อคัดลอกข้อความทั้งหมดไปบันทึกเป็นไฟล์ .ics</div><textarea readonly onclick="this.select()" style="min-height:140px;font-family:monospace;font-size:12px">${esc(S._ics)}</textarea></div>`;
+  return h;
+}
+
+// Tab 2: ออกกำลัง
+function vWorkout(){
+  let h=sec('workout','ตารางออกกำลังกาย','แตะตัวเลขวงกลมเพื่อบันทึกเซ็ตที่ทำสำเร็จ');
+  S.workouts.forEach(w=>{
+    const tot=w.ex.reduce((a,e)=>a+e.sets,0),dn=w.ex.reduce((a,e)=>a+Math.min(e.done,e.sets),0);
+    h+=`<div class="card" data-id="${w.id}">
+      <div class="row">${ico('workout')}<input class="grow name" value="${esc(w.name)}" data-f="workouts.name"><button class="x" data-act="wdel">✕</button></div>
+      <div class="bar"><i style="width:${tot?dn/tot*100:0}%"></i></div>
+      <div class="row"><span class="mute grow">${dn}/${tot} เซ็ต · ${w.ex.filter(e=>e.done>=e.sets).length}/${w.ex.length} ท่า</span></div>`;
+    w.ex.forEach(e=>{
+      h+=`<div class="sub" data-ex="${e.id}">
+        <div class="row"><input class="grow name" value="${esc(e.name)}" data-f="ex.name"><button class="x" data-act="edel">✕</button></div>
+        <div class="row" style="margin-top:8px">
+          <span class="mute">จำนวนเซ็ต</span>
+          <input class="pill" type="number" min="1" style="width:64px" value="${e.sets}" data-f="ex.sets">
+          <span class="mute">ครั้ง/เซ็ต</span>
+          <input class="pill" style="width:76px" value="${esc(e.reps)}" data-f="ex.reps">
+        </div>
+        <div class="sets">${Array.from({length:e.sets},(_,i)=>`<div class="set ${i<e.done?'on':''}" data-act="set" data-i="${i}">${i+1}</div>`).join('')}</div>
+      </div>`;
+    });
+    h+=`<div class="add" style="background:var(--well);border:0;box-shadow:none"><input class="grow" placeholder="ชื่อท่าออกกำลังกายใหม่" data-new="ex" data-enter-closest="eadd"><button class="p sm" data-act="eadd">+ เพิ่มท่า</button></div>
+      <button class="sm ghost" data-act="wreset">↺ รีเซ็ตเซ็ต</button>
+    </div>`;
+  });
+  h+=`<div class="add"><input id="newW" class="grow" data-enter="wadd" placeholder="เพิ่มโปรแกรมวันใหม่ เช่น วันพุธ – ขา"><button class="p" data-act="wadd">เพิ่ม</button></div>`;
+  return h;
+}
+
+// Tab 3: โปรเจค
+function vProject(){
+  let h=sec('project','โปรเจค & งานทั่วไป','แตกงานย่อย ติดตามความคืบหน้า และจดบันทึกแต่ละขั้นตอน');
+  S.projects.forEach(p=>{
+    const d=p.tasks.filter(t=>t.done).length,n=p.tasks.length;
+    h+=`<div class="card" data-id="${p.id}">
+      <div class="row"><input class="grow name" style="font-size:16.5px" value="${esc(p.title)}" data-f="projects.title"><button class="x" data-act="pdel">✕</button></div>
+      <div class="bar"><i style="width:${n?d/n*100:0}%"></i></div>
+      <div class="row" style="margin-top:4px">
+        <span class="mute grow">${d}/${n} เสร็จ</span>
+        <span class="mute">ส่ง</span>
+        <input type="date" style="width:146px;padding:6px 10px;font-size:13px" value="${p.due}" data-f="projects.due">
+        <button class="sm ghost" data-act="pics" title="ส่งออกวันส่งงาน">${ico('cal')}</button>
+      </div>
+      <textarea placeholder="โน้ตรวมของโปรเจค (ลิงก์ แหล่งข้อมูล ไอเดีย)..." data-f="projects.note">${esc(p.note)}</textarea>`;
+    p.tasks.forEach(t=>{
+      const o=open[t.id];
+      h+=`<div class="sub" data-tid="${t.id}">
+        <div class="row">
+          <input type="checkbox" ${t.done?'checked':''} data-act="tdone">
+          <div class="grow ${t.done?'done':''}" data-act="ttog" style="cursor:pointer;font-weight:500">${esc(t.title)} ${t.note?'<span class="mute">· มีโน้ต</span>':''}</div>
+          <button class="sm ghost" data-act="ttog" style="padding:4px 9px">${o?'▲':'▼'}</button>
+          <button class="x" data-act="tdel">✕</button>
+        </div>
+        ${o?`<textarea placeholder="เขียนรายละเอียดของงานย่อยนี้..." style="min-height:96px" data-f="tasks.note">${esc(t.note)}</textarea>`:''}
+      </div>`;
+    });
+    h+=`<div class="add" style="background:var(--well);border:0;box-shadow:none"><input class="grow" placeholder="เพิ่มงานย่อย..." data-new="task" data-enter-closest="tadd"><button class="p sm" data-act="tadd">+ งาน</button></div>
+    </div>`;
+  });
+  h+=`<div class="add"><input id="newP" class="grow" data-enter="padd" placeholder="สร้างโปรเจคใหม่..."><button class="p" data-act="padd">เพิ่ม</button></div>`;
+  return h;
+}
+
+// Tab 4: ซื้อของ & ค่าใช้จ่าย
+function vShop(){
+  const all=S.shop.reduce((a,i)=>a+i.price*i.qty,0),got=S.shop.filter(i=>i.bought).reduce((a,i)=>a+i.price*i.qty,0);
+  let h=sec('shop','ลิสต์ซื้อของ','คำนวณยอดรวมอัตโนมัติ พร้อมบันทึกค่าใช้จ่าย');
+  h+=`<div class="total">
+    <div class="mute">ยอดรวมทั้งหมด</div>
+    <b>฿${fmt(all)}</b>
+    <div class="total-foot">
+      <span>ซื้อแล้ว ฿${fmt(got)}</span>
+      <span>ยังต้องจ่าย ฿${fmt(all-got)}</span>
+    </div>
+  </div>`;
+  S.shop.forEach(i=>{
+    h+=`<div class="card" data-id="${i.id}">
+      <div class="row">
+        <input type="checkbox" ${i.bought?'checked':''} data-act="sbuy">
+        <input class="grow name ${i.bought?'done':''}" value="${esc(i.name)}" data-f="shop.name">
+        <button class="x" data-act="sdel">✕</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <span class="mute">฿</span>
+        <input class="pill" type="number" min="0" style="flex:1" value="${i.price}" data-f="shop.price">
+        <span class="mute">×</span>
+        <input class="pill" type="number" min="1" style="width:68px" value="${i.qty}" data-f="shop.qty">
+        <b style="white-space:nowrap;min-width:72px;text-align:right;font-size:15.5px">฿${fmt(i.price*i.qty)}</b>
+      </div>
+    </div>`;
+  });
+  h+=`<div class="add"><input id="newS" class="grow" data-enter="sadd" placeholder="รายการของที่จะซื้อ"><input id="newSP" type="number" data-enter="sadd" placeholder="ราคา" style="width:88px;border-left:1px solid var(--line);border-radius:0"><button class="p" data-act="sadd">เพิ่ม</button></div>`;
+
+  const rec=[...S.exp].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+  h+=`<div class="sec"><div class="sec-ico">${ico('wallet')}</div><div class="grow"><b>ค่าใช้จ่าย</b><small>บันทึกรายรับ–รายจ่ายประจำวัน</small></div><button class="p sm" data-act="xopen">+ บันทึก</button></div>`;
+  if(rec.length){
+    h+=`<div class="card">${rec.map(e=>`<div class="list-i" data-eid="${e.id}">
+      <div class="exp-badge">${ico(CAT_MAP[e.cat]||'dots')}</div>
+      <div class="grow">
+        <div class="title">${esc(e.cat)}</div>
+        <div class="mute">${e.date}${e.note?' · '+esc(e.note):''}</div>
+      </div>
+      <b style="font-size:15px;color:${e.type==='out'?'var(--ink)':'var(--ink-2)'}">${e.type==='out'?'−':'+'}฿${fmt(e.amt)}</b>
+      <button class="x" data-act="xdel">✕</button>
+    </div>`).join('')}</div>`;
+  }
+  return h;
+}
+
+// Tab 5: สกิล & สรุปภาพรวม
+function vSkill(){
+  let h=dash()+sec('skill','ทักษะความสามารถ','กด “+1 ทำสำเร็จ” ทุกครั้งที่ฝึกฝนเพื่อสะสมเลเวล');
+  S.skills.forEach(k=>{
+    const l=lvl(k.count);
+    h+=`<div class="card" data-id="${k.id}">
+      <div class="row">
+        <input class="grow name" value="${esc(k.name)}" data-f="skills.name">
+        <span class="lv">Lv.${l.i} ${l.name}</span>
+        <button class="x" data-act="kdel">✕</button>
+      </div>
+      <div class="bar"><i style="width:${l.max?100:l.cur/l.need*100}%"></i></div>
+      <div class="row">
+        <span class="mute grow">สำเร็จ ${k.count} ครั้ง${l.max?' · สูงสุดแล้ว':` · อีก ${l.need-l.cur} ครั้ง`}</span>
+        <button class="sm ghost" data-act="kminus" style="width:32px;padding:6px 0">−</button>
+        <button class="p sm" data-act="kplus">+1 ทำสำเร็จ</button>
+      </div>
+      <textarea placeholder="บันทึกสูตร เทคนิค หรือสิ่งที่เรียนรู้..." data-f="skills.notes">${esc(k.notes)}</textarea>
+      ${k.log && k.log.length?`<div class="mute" style="margin-top:8px">บันทึกล่าสุด: ${k.log.slice(-3).reverse().join(' · ')}</div>`:''}
+    </div>`;
+  });
+  h+=`<div class="add"><input id="newK" class="grow" data-enter="kadd" placeholder="เพิ่มทักษะใหม่ เช่น ทำต้มยำ"><button class="p" data-act="kadd">เพิ่ม</button></div>`;
+  return h;
+}
+
+const VIEWS={routine:vRoutine,workout:vWorkout,project:vProject,shop:vShop,skill:vSkill};
+
+// Bottom Sheet สำหรับบันทึกค่าใช้จ่าย
+function vSheet(){
+  return `<div class="sheetbox">
+    <div class="handle"></div>
+    <div class="row" style="margin-bottom:16px">
+      <b class="grow" style="font-size:18px">บันทึกค่าใช้จ่าย</b>
+      <button class="sm ghost" data-act="xclose" style="width:32px;height:32px;padding:0">✕</button>
+    </div>
+    <div class="seg">
+      <div class="${X.type==='out'?'on':''}" data-act="xtype" data-t="out">รายจ่าย</div>
+      <div class="${X.type==='in'?'on':''}" data-act="xtype" data-t="in">รายรับ</div>
+    </div>
+    <div class="mute" style="margin:16px 4px 6px;font-weight:600">จำนวนเงิน</div>
+    <div class="row" style="background:var(--well);padding:8px 14px;border-radius:16px">
+      <span class="big-amt" style="color:var(--mute)">฿</span>
+      <input class="big-amt" style="background:transparent;border:0;box-shadow:none;padding:4px 6px" type="number" min="0" inputmode="decimal" placeholder="0.00" value="${esc(X.amt)}" data-x="amt">
+    </div>
+    <div class="mute" style="margin:16px 4px 8px;font-weight:600">หมวดหมู่</div>
+    <div class="cats">${CATS.map(c=>`<div class="cat ${X.cat===c[0]?'on':''}" data-act="xcat" data-c="${c[0]}">${ico(c[1])}${c[0]}</div>`).join('')}</div>
+    <div class="mute" style="margin:16px 4px 6px;font-weight:600">วันที่</div>
+    <input type="date" value="${X.date}" data-x="date">
+    <textarea placeholder="หมายเหตุเพิ่มเติม..." data-x="note">${esc(X.note)}</textarea>
+    <button class="p fw" style="margin-top:16px" data-act="xsave">บันทึกรายการ</button>
+  </div>`;
+}
+
+// ฟังก์ชัน Render หลักของแอป
+function render(){
+  const tdEl=document.getElementById('topDate');
+  if(tdEl) tdEl.textContent=new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-tab="${t[0]}">${ico(t[0])}${t[1]}</button>`).join('');
+  document.getElementById('app').innerHTML=VIEWS[S.tab]();
+  const sh=document.getElementById('sheet');
+  sh.className=X.open?'show':'';
+  sh.innerHTML=X.open?vSheet():'';
+  save();
+}
+
+/* ==========================================================================
+   Event Delegation (Click, Keyboard Enter, Input, Change)
+   ========================================================================== */
+const up=(el,sel)=>el.closest(sel);
+
+// รองรับการกด Enter ในช่องเพิ่มรายการ
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter') return;
+  const act=e.target.dataset.enter;
+  if(act){
+    e.preventDefault();
+    const btn=document.querySelector(`[data-act="${act}"]`);
+    if(btn) btn.click();
+  }
+  const cAct=e.target.dataset.enterClosest;
+  if(cAct){
+    e.preventDefault();
+    const card=up(e.target,'[data-id]');
+    const btn=card && card.querySelector(`[data-act="${cAct}"]`);
+    if(btn) btn.click();
+  }
+});
+
+// จัดการการคลิกปุ่มและการ์ดทั้งหมด
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]');
+  if(tb){
+    S.tab=tb.dataset.tab;
+    window.scrollTo({top:0,behavior:'smooth'});
+    return render();
+  }
+  if(e.target.id==='sheet'){
+    X.open=false;
+    return render();
+  }
+  const el=e.target.closest('[data-act]');
+  if(!el) return;
+
+  const a=el.dataset.act,card=up(el,'[data-id]'),id=card&&card.dataset.id;
+  const g=arr=>S[arr].find(x=>x.id===id);
+  const val=i=>document.getElementById(i).value.trim();
+
+  switch(a){
+    case 'radd':{const t=val('newR');if(t)S.routines.push({id:uid(),title:t,days:[],time:'09:00',alarm:30,note:'',done:{}});break}
+    case 'rdel':S.routines=S.routines.filter(x=>x.id!==id);break;
+    case 'rday':{const r=g('routines'),d=+el.dataset.d;r.days=r.days.includes(d)?r.days.filter(x=>x!==d):[...r.days,d].sort();break}
+    case 'rdone':{const r=g('routines'),t=todayStr();r.done=r.done||{};r.done[t]?delete r.done[t]:r.done[t]=true;break}
+    case 'rics':return exportIcs([routineEvent(g('routines'))],'routine');
+    case 'rall':return exportIcs(S.routines.map(routineEvent),'all-routines');
+    case 'wadd':{const t=val('newW');if(t)S.workouts.push({id:uid(),name:t,ex:[]});break}
+    case 'wdel':S.workouts=S.workouts.filter(x=>x.id!==id);break;
+    case 'wreset':g('workouts').ex.forEach(x=>x.done=0);break;
+    case 'eadd':{const i=card.querySelector('[data-new=ex]'),t=i.value.trim();if(t)g('workouts').ex.push({id:uid(),name:t,sets:3,reps:'10',done:0});break}
+    case 'edel':{const w=g('workouts'),eid=up(el,'[data-ex]').dataset.ex;w.ex=w.ex.filter(x=>x.id!==eid);break}
+    case 'set':{const w=g('workouts'),x=w.ex.find(x=>x.id===up(el,'[data-ex]').dataset.ex),i=+el.dataset.i;x.done=(x.done===i+1)?i:i+1;break}
+    case 'padd':{const t=val('newP');if(t)S.projects.push({id:uid(),title:t,due:'',note:'',tasks:[]});break}
+    case 'pdel':S.projects=S.projects.filter(x=>x.id!==id);break;
+    case 'pics':return exportIcs([projectEvent(g('projects'))],'deadline');
+    case 'tadd':{const i=card.querySelector('[data-new=task]'),t=i.value.trim();if(t)g('projects').tasks.push({id:uid(),title:t,done:false,note:''});break}
+    case 'tdel':{const p=g('projects'),tid=up(el,'[data-tid]').dataset.tid;p.tasks=p.tasks.filter(x=>x.id!==tid);break}
+    case 'tdone':{const p=g('projects'),t=p.tasks.find(x=>x.id===up(el,'[data-tid]').dataset.tid);t.done=!t.done;break}
+    case 'ttog':{const tid=up(el,'[data-tid]').dataset.tid;open[tid]=!open[tid];break}
+    case 'sadd':{const t=val('newS');if(t)S.shop.push({id:uid(),name:t,price:+document.getElementById('newSP').value||0,qty:1,bought:false});break}
+    case 'sdel':S.shop=S.shop.filter(x=>x.id!==id);break;
+    case 'sbuy':g('shop').bought=!g('shop').bought;break;
+    case 'kadd':{const t=val('newK');if(t)S.skills.push({id:uid(),name:t,count:0,notes:'',log:[]});break}
+    case 'kdel':S.skills=S.skills.filter(x=>x.id!==id);break;
+    case 'kplus':{const k=g('skills');k.count++;k.log=k.log||[];k.log.push(todayStr());if(lvl(k.count).i>lvl(k.count-1).i)toast('เลเวลอัป! '+k.name+' → '+lvl(k.count).name);break}
+    case 'kminus':{const k=g('skills');if(k.count>0){k.count--;if(k.log)k.log.pop()}break}
+    case 'range':S.range=el.dataset.r;break;
+    case 'xopen':X.open=true;X.amt='';X.note='';X.date=todayStr();break;
+    case 'xclose':X.open=false;break;
+    case 'xtype':X.type=el.dataset.t;break;
+    case 'xcat':X.cat=el.dataset.c;break;
+    case 'xsave':{const amt=+X.amt;if(!(amt>0))return toast('กรุณาใส่จำนวนเงิน');S.exp.push({id:uid(),type:X.type,cat:X.cat,amt,date:X.date||todayStr(),note:X.note.trim()});X.open=false;break}
+    case 'xdel':{const eid=up(el,'[data-eid]').dataset.eid;S.exp=S.exp.filter(x=>x.id!==eid);break}
+  }
+  render();
+});
+
+// บันทึกค่าที่พิมพ์แบบ Real-time
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.x){X[t.dataset.x]=t.value;return}
+  const f=t.dataset.f;
+  if(!f) return;
+  const card=up(t,'[data-id]');
+  if(!card) return;
+  const [col,key]=f.split('.');
+  let obj;
+  if(col==='ex') obj=S.workouts.find(w=>w.id===card.dataset.id).ex.find(x=>x.id===up(t,'[data-ex]').dataset.ex);
+  else if(col==='tasks') obj=S.projects.find(p=>p.id===card.dataset.id).tasks.find(x=>x.id===up(t,'[data-tid]').dataset.tid);
+  else obj=S[col].find(x=>x.id===card.dataset.id);
+  if(!obj) return;
+  obj[key]=t.type==='number'?+t.value:t.value;
+  if(col==='ex'&&key==='sets') obj.done=Math.min(obj.done,obj.sets);
+  save();
+});
+
+document.addEventListener('change',e=>{
+  const f=e.target.dataset.f;
+  if(f&&['ex.sets','projects.due','shop.price','shop.qty'].includes(f)) render();
+});
+
+// เริ่มต้นแสดงผลแอปพลิเคชัน
+render();
+</script>
+</body>
+</html>
