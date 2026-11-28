@@ -1,3925 +1,1277 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0F172A">
-<title>ตัวติดตามงานและนิสัยส่วนตัว</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Life Manager</title>
+<!-- โหลดฟอนต์ Plus Jakarta Sans สำหรับตัวเลข/ภาษาอังกฤษ และ Noto Sans Thai สำหรับภาษาไทย -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root {
---bg: #0F172A;
---panel: #1E293B;
---panel-elevated: #263348;
---border: #334155;
---accent: #3B82F6;
---accent-hover: #2563EB;
---text: #E2E8F0;
---muted: #94A3B8;
---danger: #EF4444;
---success: #10B981;
---warning: #F59E0B;
-}
- * {
-   box-sizing: border-box;
-   margin: 0;
-   padding: 0;
-   -webkit-tap-highlight-color: transparent;
-   }
-html, body {
-background-color: var(--bg);
-color: var(--text);
-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-font-size: 14px;
-line-height: 1.5;
-min-height: 100vh;
-overflow-x: hidden;
-}
-.app-shell {
-max-width: 480px;
-margin: 0 auto;
-min-height: 100vh;
-display: flex;
-flex-direction: column;
-background-color: var(--bg);
-border-left: 1px solid rgba(51, 65, 85, 0.4);
-border-right: 1px solid rgba(51, 65, 85, 0.4);
-}
-/* ส่วนหัวด้านบน */
-.top-header {
-position: sticky;
-top: 0;
-z-index: 30;
-background-color: rgba(15, 23, 42, 0.94);
-backdrop-filter: blur(8px);
-border-bottom: 1px solid var(--border);
-padding: 12px 14px;
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 8px;
-}
-.header-date-block {
-min-width: 0;
-flex: 1;
-}
-.header-title {
-font-size: 15px;
-font-weight: 700;
-color: var(--text);
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-}
-.header-subtitle {
-font-size: 12px;
-color: var(--muted);
-margin-top: 1px;
-}
-.header-badges {
-display: flex;
-align-items: center;
-gap: 6px;
-flex-shrink: 0;
-}
-.stat-pill {
-display: inline-flex;
-align-items: center;
-gap: 4px;
-background-color: var(--panel);
-border: 1px solid var(--border);
-border-radius: 999px;
-padding: 5px 10px;
-font-size: 12px;
-font-weight: 600;
-color: var(--text);
-}
-.stat-pill.streak {
-border-color: rgba(245, 158, 11, 0.45);
-color: var(--warning);
-}
-.stat-pill.shield {
-border-color: rgba(59, 130, 246, 0.45);
-color: var(--accent);
-}
-.stat-pill svg {
-width: 15px;
-height: 15px;
-}
-/* พื้นที่เนื้อหาหลัก */
-.main-content {
-flex: 1;
-padding: 14px 14px 88px;
-}
-.section-bar {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 10px;
-margin-bottom: 12px;
-}
-.section-heading {
-font-size: 17px;
-font-weight: 700;
-color: var(--text);
-}
-.section-sub {
-font-size: 12px;
-color: var(--muted);
-}
-/* ปุ่มมาตรฐาน */
-.btn {
-display: inline-flex;
-align-items: center;
-justify-content: center;
-gap: 6px;
-border: 1px solid var(--border);
-background-color: var(--panel);
-color: var(--text);
-font-family: inherit;
-font-size: 13px;
-font-weight: 600;
-padding: 8px 12px;
-border-radius: 10px;
-cursor: pointer;
-transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-min-height: 38px;
-text-decoration: none;
-}
-.btn:active {
-opacity: 0.85;
-}
-.btn svg {
-width: 16px;
-height: 16px;
-flex-shrink: 0;
-}
-.btn-primary {
-background-color: var(--accent);
-border-color: var(--accent);
-color: #FFFFFF;
-}
-.btn-primary:hover {
-background-color: var(--accent-hover);
-}
-.btn-danger {
-background-color: rgba(239, 68, 68, 0.14);
-border-color: rgba(239, 68, 68, 0.45);
-color: var(--danger);
-}
-.btn-danger-solid {
-background-color: var(--danger);
-border-color: var(--danger);
-color: #FFFFFF;
-}
-.btn-success {
-background-color: rgba(16, 185, 129, 0.14);
-border-color: rgba(16, 185, 129, 0.45);
-color: var(--success);
-}
-.btn-sm {
-padding: 5px 9px;
-font-size: 12px;
-min-height: 32px;
-border-radius: 8px;
-}
-.btn-block {
-width: 100%;
-}
-/* แถบความคืบหน้าประจำวัน */
-.daily-progress-card {
-background-color: var(--panel);
-border: 1px solid var(--border);
-border-radius: 12px;
-padding: 12px;
-margin-bottom: 14px;
-}
-.progress-row {
-display: flex;
-align-items: center;
-justify-content: space-between;
-font-size: 12px;
-margin-bottom: 6px;
-}
-.progress-track {
-width: 100%;
-height: 8px;
-background-color: var(--bg);
-border-radius: 999px;
-overflow: hidden;
-border: 1px solid var(--border);
-}
-.progress-fill {
-height: 100%;
-background-color: var(--accent);
-border-radius: 999px;
-transition: width 0.25s ease;
-}
-.progress-fill.complete {
-background-color: var(--success);
-}
-/* การ์ดงาน */
-.task-list {
-display: flex;
-flex-direction: column;
-gap: 10px;
-}
-.task-card {
-background-color: var(--panel);
-border: 1px solid var(--border);
-border-radius: 12px;
-overflow: hidden;
-transition: border-color 0.15s ease;
-}
-.task-card.priority-high {
-border-left: 3px solid var(--danger);
-}
-.task-card.priority-med {
-border-left: 3px solid var(--warning);
-}
-.task-card.priority-low {
-border-left: 3px solid var(--muted);
-}
-.task-card.is-done {
-opacity: 0.72;
-}
-.task-main-row {
-display: flex;
-align-items: flex-start;
-gap: 10px;
-padding: 12px;
-cursor: pointer;
-}
-.check-btn {
-width: 24px;
-height: 24px;
-min-width: 24px;
-border-radius: 7px;
-border: 2px solid var(--muted);
-background-color: transparent;
-color: #FFFFFF;
-display: inline-flex;
-align-items: center;
-justify-content: center;
-cursor: pointer;
-margin-top: 1px;
-padding: 0;
-}
-.check-btn.checked {
-background-color: var(--success);
-border-color: var(--success);
-}
-.check-btn svg {
-width: 15px;
-height: 15px;
-}
-.check-btn-sm {
-width: 20px;
-height: 20px;
-min-width: 20px;
-border-radius: 6px;
-}
-.check-btn-sm svg {
-width: 13px;
-height: 13px;
-}
-.task-body {
-flex: 1;
-min-width: 0;
-}
-.task-meta-top {
-display: flex;
-flex-wrap: wrap;
-align-items: center;
-gap: 6px;
-margin-bottom: 4px;
-}
-.badge {
-display: inline-flex;
-align-items: center;
-gap: 4px;
-font-size: 11px;
-font-weight: 600;
-padding: 2px 7px;
-border-radius: 6px;
-background-color: var(--bg);
-color: var(--muted);
-border: 1px solid var(--border);
-}
-.badge-cat {
-color: var(--accent);
-border-color: rgba(59, 130, 246, 0.35);
-background-color: rgba(59, 130, 246, 0.1);
-}
-.badge-prio-high {
-color: var(--danger);
-border-color: rgba(239, 68, 68, 0.35);
-background-color: rgba(239, 68, 68, 0.1);
-}
-.badge-prio-med {
-color: var(--warning);
-border-color: rgba(245, 158, 11, 0.35);
-background-color: rgba(245, 158, 11, 0.1);
-}
-.badge-prio-low {
-color: var(--muted);
-}
-.task-title {
-font-size: 15px;
-font-weight: 600;
-color: var(--text);
-word-break: break-word;
-}
-.task-card.is-done .task-title {
-text-decoration: line-through;
-color: var(--muted);
-}
-.task-meta-bottom {
-display: flex;
-flex-wrap: wrap;
-align-items: center;
-gap: 10px;
-margin-top: 6px;
-font-size: 12px;
-color: var(--muted);
-}
-.meta-item {
-display: inline-flex;
-align-items: center;
-gap: 4px;
-}
-.meta-item svg {
-width: 14px;
-height: 14px;
-}
-.meta-item.streak-active {
-color: var(--warning);
-font-weight: 600;
-}
-.expand-chevron {
-color: var(--muted);
-display: inline-flex;
-align-items: center;
-padding-top: 2px;
-transition: transform 0.2s ease;
-}
-.expand-chevron.open {
-transform: rotate(180deg);
-}
-.expand-chevron svg {
-width: 18px;
-height: 18px;
-}
-/* พื้นที่ขยายรายละเอียดงาน */
-.task-expanded {
-border-top: 1px solid var(--border);
-background-color: rgba(15, 23, 42, 0.55);
-padding: 12px;
-}
-.task-notes {
-font-size: 12px;
-color: var(--muted);
-background-color: var(--panel);
-border: 1px solid var(--border);
-border-radius: 8px;
-padding: 8px 10px;
-margin-bottom: 10px;
-white-space: pre-wrap;
-}
-.child-list {
-display: flex;
-flex-direction: column;
-gap: 8px;
-margin-bottom: 10px;
-}
-.child-card {
-background-color: var(--panel);
-border: 1px solid var(--border);
-border-radius: 9px;
-padding: 9px 10px;
-}
-.child-row {
-display: flex;
-align-items: flex-start;
-gap: 8px;
-}
-.child-info {
-flex: 1;
-min-width: 0;
-}
-.child-title {
-font-size: 13px;
-font-weight: 600;
-color: var(--text);
-}
-.child-title.done {
-text-decoration: line-through;
-color: var(--muted);
-}
-.child-specs {
-display: flex;
-flex-wrap: wrap;
-gap: 6px;
-margin-top: 4px;
-font-size: 11px;
-color: var(--muted);
-}
-.spec-chip {
-background-color: var(--bg);
-border: 1px solid var(--border);
-border-radius: 5px;
-padding: 2px 6px;
-}
-.nested-items {
-margin-top: 8px;
-padding-left: 26px;
-display: flex;
-flex-direction: column;
-gap: 6px;
-}
-.nested-item-row {
-display: flex;
-align-items: center;
-gap: 8px;
-font-size: 12px;
-}
-.task-actions-row {
-display: flex;
-flex-wrap: wrap;
-gap: 6px;
-padding-top: 8px;
-border-top: 1px solid var(--border);
-}
-/* ส่วนงานที่เสร็จแล้วด้านล่าง */
-.completed-section {
-margin-top: 18px;
-}
-.completed-header {
-display: flex;
-align-items: center;
-justify-content: space-between;
-width: 100%;
-background-color: var(--panel);
-border: 1px solid var(--border);
-border-radius: 10px;
-padding: 9px 12px;
-color: var(--muted);
-font-family: inherit;
-font-size: 13px;
-font-weight: 600;
-cursor: pointer;
-margin-bottom: 8px;
-}
-/* แท็บย่อย */
-.tab-bar {
-display: grid;
-grid-template-columns: repeat(3, 1fr);
-gap: 6px;
-background-color: var(--panel);
-border: 1px solid var(--border);
-border-radius: 10px;
-padding: 4px;
-margin-bottom: 14px;
-}
-.tab-btn {
-border: none;
-background: transparent;
-color: var(--muted);
-font-family: inherit;
-font-size: 13px;
-font-weight: 600;
-padding: 7px 6px;
-border-radius: 7px;
-cursor: pointer;
-}
-.tab-btn.active {
-background-color: var(--accent);
-color: #FFFFFF;
-}
-/* การ์ดทั่วไป (Goals, Templates, Stats, Settings) */
-.card {
-background-color: var(--panel);
-border: 1px solid var(--border);
-border-radius: 12px;
-padding: 13px;
-margin-bottom: 12px;
-}
-.card-header {
-display: flex;
-align-items: flex-start;
-justify-content: space-between;
-gap: 8px;
-margin-bottom: 8px;
-}
-.card-title {
-font-size: 15px;
-font-weight: 700;
-color: var(--text);
-}
-.card-desc {
-font-size: 12px;
-color: var(--muted);
-margin-bottom: 8px;
-}
-/* สถิติ */
-.stats-grid {
-display: grid;
-grid-template-columns: repeat(2, 1fr);
-gap: 10px;
-margin-bottom: 14px;
-}
-.stat-box {
-background-color: var(--panel);
-border: 1px solid var(--border);
-border-radius: 12px;
-padding: 12px;
-}
-.stat-box-label {
-font-size: 12px;
-color: var(--muted);
-margin-bottom: 4px;
-}
-.stat-box-value {
-font-size: 22px;
-font-weight: 700;
-color: var(--text);
-}
-.stat-box-unit {
-font-size: 12px;
-font-weight: 500;
-color: var(--muted);
-margin-left: 3px;
-}
-.data-table {
-width: 100%;
-border-collapse: collapse;
-font-size: 12px;
-}
-.data-table th,
-.data-table td {
-text-align: left;
-padding: 8px 6px;
-border-bottom: 1px solid var(--border);
-}
-.data-table th {
-color: var(--muted);
-font-weight: 600;
-}
-.data-table tr:last-child td {
-border-bottom: none;
-}
-/* ฟอร์มและอินพุต */
-.form-group {
-margin-bottom: 12px;
-}
-.form-label {
-display: block;
-font-size: 12px;
-font-weight: 600;
-color: var(--muted);
-margin-bottom: 5px;
-}
-.form-control {
-width: 100%;
-background-color: var(--bg);
-border: 1px solid var(--border);
-border-radius: 9px;
-color: var(--text);
-font-family: inherit;
-font-size: 14px;
-padding: 9px 11px;
-min-height: 38px;
-}
-.form-control:focus {
-outline: none;
-border-color: var(--accent);
-}
-textarea.form-control {
-min-height: 68px;
-resize: vertical;
-}
-.chip-grid {
-display: flex;
-flex-wrap: wrap;
-gap: 6px;
-}
-.chip-btn {
-border: 1px solid var(--border);
-background-color: var(--bg);
-color: var(--muted);
-font-family: inherit;
-font-size: 12px;
-font-weight: 600;
-padding: 6px 10px;
-border-radius: 8px;
-cursor: pointer;
-min-height: 34px;
-}
-.chip-btn.selected {
-background-color: rgba(59, 130, 246, 0.18);
-border-color: var(--accent);
-color: var(--text);
-}
-.days-grid {
-display: grid;
-grid-template-columns: repeat(7, 1fr);
-gap: 4px;
-}
-.dates-grid {
-display: grid;
-grid-template-columns: repeat(7, 1fr);
-gap: 4px;
-}
-.day-cell-btn {
-border: 1px solid var(--border);
-background-color: var(--bg);
-color: var(--muted);
-font-family: inherit;
-font-size: 12px;
-font-weight: 600;
-padding: 6px 2px;
-border-radius: 7px;
-cursor: pointer;
-text-align: center;
-}
-.day-cell-btn.selected {
-background-color: var(--accent);
-border-color: var(--accent);
-color: #FFFFFF;
-}
-.inline-row {
-display: flex;
-gap: 6px;
-align-items: center;
-}
-.grid-2 {
-display: grid;
-grid-template-columns: repeat(2, 1fr);
-gap: 6px;
-}
-.grid-3 {
-display: grid;
-grid-template-columns: repeat(3, 1fr);
-gap: 6px;
-}
-.builder-box {
-background-color: rgba(15, 23, 42, 0.65);
-border: 1px solid var(--border);
-border-radius: 10px;
-padding: 10px;
-margin-bottom: 8px;
-}
-.builder-box-header {
-display: flex;
-align-items: center;
-justify-content: space-between;
-margin-bottom: 8px;
-font-size: 12px;
-font-weight: 600;
-color: var(--muted);
-}
-.error-text {
-color: var(--danger);
-font-size: 12px;
-font-weight: 600;
-background-color: rgba(239, 68, 68, 0.12);
-border: 1px solid rgba(239, 68, 68, 0.4);
-border-radius: 8px;
-padding: 8px 10px;
-margin-bottom: 10px;
-}
-/* โมดัล */
-.modal-backdrop {
-position: fixed;
-inset: 0;
-z-index: 60;
-background-color: rgba(2, 6, 23, 0.78);
-display: flex;
-align-items: flex-end;
-justify-content: center;
-}
-.modal-sheet {
-width: 100%;
-max-width: 480px;
-max-height: 92vh;
-background-color: var(--panel);
-border-top: 1px solid var(--border);
-border-left: 1px solid var(--border);
-border-right: 1px solid var(--border);
-border-radius: 16px 16px 0 0;
-display: flex;
-flex-direction: column;
-overflow: hidden;
-}
-.modal-center {
-align-self: center;
-margin: 16px;
-border-radius: 14px;
-border: 1px solid var(--border);
-max-width: 420px;
-}
-.modal-header {
-display: flex;
-align-items: center;
-justify-content: space-between;
-padding: 13px 14px;
-border-bottom: 1px solid var(--border);
-}
-.modal-title {
-font-size: 16px;
-font-weight: 700;
-color: var(--text);
-}
-.modal-body {
-padding: 14px;
-overflow-y: auto;
-flex: 1;
-}
-.modal-footer {
-padding: 12px 14px;
-border-top: 1px solid var(--border);
-display: flex;
-gap: 8px;
-justify-content: flex-end;
-background-color: var(--panel);
-}
-/* แถบนำทางด้านล่าง */
-.bottom-nav {
-position: fixed;
-bottom: 0;
-left: 50%;
-transform: translateX(-50%);
-width: 100%;
-max-width: 480px;
-z-index: 40;
-background-color: var(--panel);
-border-top: 1px solid var(--border);
-display: grid;
-grid-template-columns: repeat(5, 1fr);
-padding: 6px 4px;
-}
-.nav-item {
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-gap: 3px;
-background: transparent;
-border: none;
-color: var(--muted);
-font-family: inherit;
-font-size: 11px;
-font-weight: 600;
-padding: 4px 2px;
-cursor: pointer;
-min-height: 46px;
-}
-.nav-item.active {
-color: var(--accent);
-}
-.nav-item svg {
-width: 22px;
-height: 22px;
-}
-/* กล่องว่าง */
-.empty-state {
-text-align: center;
-padding: 32px 18px;
-background-color: var(--panel);
-border: 1px dashed var(--border);
-border-radius: 12px;
-color: var(--muted);
-}
-.empty-state-icon {
-display: inline-flex;
-align-items: center;
-justify-content: center;
-width: 44px;
-height: 44px;
-border-radius: 12px;
-background-color: var(--bg);
-border: 1px solid var(--border);
-color: var(--muted);
-margin-bottom: 10px;
-}
-.empty-state-title {
-font-size: 14px;
-font-weight: 700;
-color: var(--text);
-margin-bottom: 4px;
-}
-.empty-state-desc {
-font-size: 12px;
-color: var(--muted);
-}
-/* สแน็กบาร์แจ้งเตือน */
-.snackbar {
-position: fixed;
-bottom: 72px;
-left: 50%;
-transform: translateX(-50%);
-z-index: 80;
-background-color: var(--success);
-color: #FFFFFF;
-font-size: 13px;
-font-weight: 600;
-padding: 9px 16px;
-border-radius: 999px;
-box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-max-width: calc(100% - 32px);
-text-align: center;
-pointer-events: none;
-}
-.snackbar.error {
-background-color: var(--danger);
-}
-.hidden {
-display: none !important;
-}
+/* ==========================================================================
+   Design Tokens: Soft Editorial Monochrome (ดำ–ขาวนวลสบายตา ลดแสงสะท้อน)
+   ========================================================================== */
+:root{
+  --bg:#f5f5f4;              /* พื้นหลังสีขาวนวล Alabaster */
+  --surface:#ffffff;         /* การ์ดสีขาวสะอาด */
+  --well:#f2f2f1;            /* ช่องกรอกข้อมูลสีเทาอ่อนละมุน */
+  --well-hover:#e8e8e6;
+  --ink:#18181b;             /* สีตัวอักษรหลัก Charcoal เข้มนุ่มตา */
+  --ink-2:#52525b;           /* สีตัวอักษรรอง */
+  --mute:#71717a;            /* สีคำอธิบายจาง */
+  --line:#e7e5e4;            /* เส้นขอบบางเฉียบ 1px */
+  --line-strong:#d4d4d8;
+  --accent:#18181b;
+  --accent-soft:#27272a;
+  --danger:#b91c1c;
+  --danger-bg:#fef2f2;
+  --sh-sm:0 1px 2px rgba(24,24,27,.04);
+  --sh-md:0 4px 16px -2px rgba(24,24,27,.05),0 1px 3px rgba(24,24,27,.04);
+  --sh-lg:0 14px 34px -6px rgba(24,24,27,.14),0 4px 12px -2px rgba(24,24,27,.06);
+  --r-card:22px;
+  --r-in:14px;
+}
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  -webkit-tap-highlight-color:transparent;
+}
+
+html,body{
+  max-width:100%;
+  overflow-x:hidden;
+}
+
+body{
+  font-family:'Plus Jakarta Sans','Noto Sans Thai',system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:15px;
+  line-height:1.5;
+  padding-bottom:calc(108px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums; /* จัดตัวเลขราคาและสถิติให้ตรงแนว */
+}
+
+.app{
+  max-width:520px;
+  margin:0 auto;
+  position:relative;
+}
+
+/* ==========================================================================
+   Header (ส่วนหัวโทนชาร์โคลไล่เฉดนุ่ม พร้อมวงแหวนเรขาคณิตจางๆ)
+   ========================================================================== */
+header{
+  position:relative;
+  background:linear-gradient(155deg,#18181b 0%,#232327 65%,#2c2c31 100%);
+  color:#fafafa;
+  overflow:hidden;
+  border-radius:0 0 30px 30px;
+  padding:34px 22px 66px;
+}
+header::before{
+  content:'';
+  position:absolute;
+  right:-60px;top:-70px;
+  width:240px;height:240px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.08);
+  background:radial-gradient(circle,rgba(255,255,255,.06) 0%,transparent 70%);
+  pointer-events:none;
+}
+header::after{
+  content:'';
+  position:absolute;
+  right:20px;bottom:-90px;
+  width:200px;height:200px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.05);
+  pointer-events:none;
+}
+.brand{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  z-index:1;
+}
+.brand-left{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.logo{
+  width:46px;height:46px;
+  border-radius:15px;
+  background:linear-gradient(145deg,#ffffff,#e4e4e7);
+  display:grid;
+  place-items:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 #fff;
+  flex:none;
+}
+.logo svg{
+  width:24px;height:24px;
+  stroke:#18181b;
+  fill:none;
+  stroke-width:2.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.brand h1{
+  font-size:20px;
+  font-weight:700;
+  letter-spacing:-.02em;
+  line-height:1.2;
+}
+.brand .tag{
+  font-size:12px;
+  color:#a1a1aa;
+  margin-top:2px;
+  letter-spacing:.04em;
+}
+.status-pill{
+  font-size:11.5px;
+  font-weight:600;
+  color:#e4e4e7;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);
+  padding:6px 12px;
+  border-radius:99px;
+  backdrop-filter:blur(8px);
+  white-space:nowrap;
+}
+
+main{
+  position:relative;
+  margin-top:-42px;
+  padding:0 16px;
+  z-index:2;
+}
+
+/* ==========================================================================
+   Cards & Layout Structure
+   ========================================================================== */
+.card{
+  background:var(--surface);
+  border-radius:var(--r-card);
+  padding:16px 18px;
+  margin:12px 0;
+  box-shadow:var(--sh-md);
+  border:1px solid var(--line);
+  transition:border-color .2s,box-shadow .2s;
+}
+.card.head{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 18px;
+  background:rgba(255,255,255,.96);
+  backdrop-filter:blur(10px);
+}
+.card.today{
+  border-color:var(--ink);
+  box-shadow:0 0 0 1px var(--ink),var(--sh-md);
+}
+.ico{
+  width:20px;height:20px;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.85;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  flex:none;
+}
+.sec{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin:22px 4px 10px;
+}
+.sec-ico{
+  width:34px;height:34px;
+  border-radius:11px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  display:grid;
+  place-items:center;
+  color:var(--ink);
+  box-shadow:var(--sh-sm);
+  flex:none;
+}
+.sec b{
+  font-size:16px;
+  font-weight:700;
+  letter-spacing:-.01em;
+  display:block;
+}
+.sec small{
+  display:block;
+  color:var(--mute);
+  font-size:12px;
+  margin-top:1px;
+}
+.row{display:flex;gap:8px;align-items:center}
+.grow{flex:1;min-width:0}
+.title{font-weight:600;color:var(--ink)}
+.mute{color:var(--mute);font-size:12.5px}
+.inner{
+  background:var(--well);
+  border:1px solid rgba(0,0,0,.03);
+  border-radius:16px;
+  padding:12px 14px;
+}
+
+/* ==========================================================================
+   Inputs, Textareas & Field Boxes
+   ========================================================================== */
+input,textarea,select{
+  font:inherit;
+  color:var(--ink);
+  background:var(--well);
+  border:1px solid transparent;
+  border-radius:var(--r-in);
+  padding:10px 13px;
+  width:100%;
+  outline:none;
+  transition:border-color .18s,background-color .18s,box-shadow .18s;
+}
+input::placeholder,textarea::placeholder{color:#9ca3af}
+input:focus,textarea:focus{
+  background:var(--surface);
+  border-color:var(--line-strong);
+  box-shadow:0 0 0 3px rgba(24,24,27,.06);
+}
+input.name{
+  background:transparent;
+  padding:4px 6px;
+  font-weight:600;
+  font-size:15.5px;
+  border-radius:10px;
+}
+input.name:hover{background:var(--well)}
+input.name:focus{background:var(--surface);border-color:var(--line-strong)}
+textarea{
+  min-height:74px;
+  resize:vertical;
+  margin-top:10px;
+  line-height:1.55;
+  font-size:14px;
+}
+input[type=number],input[type=time],input[type=date]{min-width:0}
+input.pill{
+  width:auto;
+  text-align:center;
+  padding:7px 12px;
+  border-radius:99px;
+  font-weight:600;
+}
+
+.field-box{
+  background:var(--well);
+  border-radius:14px;
+  padding:8px 12px;
+  border:1px solid transparent;
+  transition:.18s;
+}
+.field-box:focus-within{
+  background:var(--surface);
+  border-color:var(--line-strong);
+  box-shadow:0 0 0 3px rgba(24,24,27,.05);
+}
+.field-box label{
+  display:block;
+  font-size:11px;
+  font-weight:600;
+  color:var(--mute);
+  margin-bottom:2px;
+}
+.field-box input{
+  background:transparent;
+  padding:2px 0;
+  border:0;
+  box-shadow:none;
+  border-radius:0;
+  font-weight:600;
+  font-size:14px;
+}
+.field-box input:focus{box-shadow:none;background:transparent}
+
+/* Custom Checkbox */
+input[type=checkbox]{
+  appearance:none;
+  -webkit-appearance:none;
+  width:22px;height:22px;
+  border-radius:7px;
+  border:1.8px solid #c4c4c8;
+  background:var(--surface);
+  padding:0;
+  flex:none;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition:all .18s cubic-bezier(.34,1.56,.64,1);
+}
+input[type=checkbox]:hover:not(:disabled){border-color:var(--ink)}
+input[type=checkbox]:checked{
+  background:var(--accent);
+  border-color:var(--accent);
+  transform:scale(1.03);
+}
+input[type=checkbox]:checked::after{
+  content:'';
+  width:5px;height:10px;
+  border:solid #fff;
+  border-width:0 2px 2px 0;
+  transform:rotate(45deg) translate(-1px,-1px);
+}
+input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
+
+/* ==========================================================================
+   Buttons, Chips & Segments
+   ========================================================================== */
+button{
+  font:inherit;
+  font-weight:600;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--ink);
+  border-radius:99px;
+  padding:9px 16px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  transition:all .16s ease;
+}
+button:hover{background:var(--well);border-color:var(--line-strong)}
+button:active{transform:scale(.97)}
+button.p{
+  background:var(--accent);
+  color:#fff;
+  border-color:var(--accent);
+  box-shadow:0 4px 12px rgba(24,24,27,.18);
+}
+button.p:hover{background:var(--accent-soft);border-color:var(--accent-soft)}
+button.sm{padding:6px 12px;font-size:12.5px}
+button.x{
+  background:transparent;
+  color:var(--mute);
+  border-color:transparent;
+  width:30px;height:30px;
+  padding:0;
+  border-radius:10px;
+  font-size:13px;
+  flex:none;
+}
+button.x:hover{background:var(--danger-bg);color:var(--danger)}
+button.fw{width:100%;padding:13px 16px;font-weight:600}
+button.ghost{background:var(--well);border-color:transparent;color:var(--ink-2)}
+button.ghost:hover{background:var(--well-hover);color:var(--ink)}
+
+/* Day Chips */
+.chips{display:flex;gap:6px;justify-content:space-between;margin:12px 0}
+.chip{
+  flex:1;max-width:42px;height:36px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  background:var(--well);
+  color:var(--ink-2);
+  font-size:12.5px;
+  font-weight:600;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:all .16s ease;
+  user-select:none;
+}
+.chip:hover{background:var(--well-hover)}
+.chip.on{
+  background:var(--accent);
+  color:#fff;
+  box-shadow:0 4px 10px rgba(24,24,27,.18);
+}
+
+/* Segmented Controls */
+.seg{display:flex;background:var(--well);border-radius:15px;padding:4px;gap:4px}
+.seg div{
+  flex:1;text-align:center;padding:9px;
+  border-radius:11px;cursor:pointer;
+  font-weight:600;font-size:13.5px;
+  color:var(--mute);transition:.18s;
+}
+.seg div.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-sm)}
+
+.rng{display:flex;gap:3px;background:var(--well);padding:3px;border-radius:99px}
+.rng span{
+  padding:4px 9px;border-radius:99px;
+  font-size:11.5px;font-weight:600;
+  cursor:pointer;color:var(--mute);transition:.16s;
+}
+.rng span.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-sm)}
+
+/* Progress Bar */
+.bar{height:6px;background:var(--well);border-radius:99px;overflow:hidden;margin:10px 0 8px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .35s cubic-bezier(.22,1,.36,1)}
+
+/* Workout Squircle Sets */
+.sets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.set{
+  width:38px;height:38px;
+  border-radius:13px;
+  border:1.5px solid var(--line-strong);
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  font-weight:600;
+  font-size:13.5px;
+  color:var(--ink-2);
+  user-select:none;
+  transition:all .16s cubic-bezier(.34,1.56,.64,1);
+  background:var(--surface);
+}
+.set:hover{border-color:var(--ink);background:var(--well)}
+.set.on{
+  background:var(--accent);
+  color:#fff;
+  border-color:var(--accent);
+  box-shadow:0 4px 10px rgba(24,24,27,.18);
+  transform:translateY(-1px);
+}
+
+.done{text-decoration:line-through;color:var(--mute)}
+.lv{
+  background:var(--well);
+  color:var(--ink);
+  border:1px solid var(--line-strong);
+  border-radius:99px;
+  padding:3px 10px;
+  font-size:11.5px;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+/* Shopping Summary Banner */
+.total{
+  background:linear-gradient(145deg,#18181b 0%,#27272a 100%);
+  color:#fafafa;
+  border-radius:22px;
+  padding:20px;
+  margin:12px 0;
+  box-shadow:0 12px 28px -6px rgba(24,24,27,.24);
+  position:relative;
+  overflow:hidden;
+}
+.total::after{
+  content:'';
+  position:absolute;
+  right:-30px;top:-30px;
+  width:130px;height:130px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.08);
+  pointer-events:none;
+}
+.total b{
+  font-size:32px;
+  font-weight:700;
+  letter-spacing:-.03em;
+  display:block;
+  margin:2px 0 12px;
+}
+.total .mute{color:#a1a1aa}
+.total-foot{
+  display:flex;
+  justify-content:space-between;
+  padding-top:12px;
+  border-top:1px solid rgba(255,255,255,.1);
+  font-size:12.5px;
+  color:#d4d4d8;
+}
+
+/* Composer Add Bar */
+.add{
+  display:flex;
+  gap:8px;
+  margin:14px 0;
+  background:var(--surface);
+  padding:6px;
+  border-radius:18px;
+  border:1px solid var(--line);
+  box-shadow:var(--sh-sm);
+}
+.add input{background:transparent;border:0;box-shadow:none;padding:8px 12px}
+.add input:focus{background:transparent;box-shadow:none}
+.add button{border-radius:13px;padding:9px 16px;flex:none}
+
+.sub{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.badge-today{
+  font-size:11px;
+  font-weight:600;
+  background:var(--ink);
+  color:#fff;
+  padding:2px 8px;
+  border-radius:99px;
+  margin-left:6px;
+}
+
+/* Expense Categories & Dashboard Grid */
+.cats{display:flex;gap:8px;justify-content:space-between}
+.cat{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  padding:12px 4px;
+  border-radius:16px;
+  background:var(--well);
+  color:var(--ink-2);
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:.16s;
+}
+.cat:hover{background:var(--well-hover)}
+.cat.on{background:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(24,24,27,.18)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:2px 0 4px}
+.up{
+  display:inline-flex;
+  align-items:center;
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--ink-2);
+  background:var(--surface);
+  border:1px solid var(--line);
+  padding:1px 7px;
+  border-radius:99px;
+}
+
+/* ==========================================================================
+   Floating Frosted Bottom Navigation Dock
+   ========================================================================== */
+nav{
+  position:fixed;
+  left:50%;
+  transform:translateX(-50%);
+  bottom:calc(12px + env(safe-area-inset-bottom));
+  width:calc(100% - 28px);
+  max-width:492px;
+  background:rgba(255,255,255,.88);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(228,228,231,.9);
+  border-radius:24px;
+  box-shadow:0 10px 30px -5px rgba(24,24,27,.12),0 2px 6px rgba(24,24,27,.04);
+  display:flex;
+  padding:6px;
+  gap:4px;
+  z-index:5;
+}
+nav button{
+  flex:1;
+  border:0;
+  background:transparent;
+  border-radius:18px;
+  font-size:11px;
+  font-weight:500;
+  padding:7px 2px;
+  color:var(--mute);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+}
+nav button:hover{background:rgba(24,24,27,.04);color:var(--ink)}
+nav button.on{
+  background:var(--ink);
+  color:#fff;
+  font-weight:600;
+  box-shadow:0 4px 12px rgba(24,24,27,.2);
+}
+nav button.on .ico{stroke-width:2.2}
+
+/* ==========================================================================
+   Bottom Sheet Modal
+   ========================================================================== */
+#sheet{
+  position:fixed;
+  inset:0;
+  background:rgba(24,24,27,.4);
+  backdrop-filter:blur(3px);
+  z-index:10;
+  display:none;
+  align-items:flex-end;
+  justify-content:center;
+}
+#sheet.show{display:flex;animation:fadeIn .18s ease}
+.sheetbox{
+  background:var(--surface);
+  width:100%;
+  max-width:520px;
+  border-radius:28px 28px 0 0;
+  padding:12px 20px calc(24px + env(safe-area-inset-bottom));
+  max-height:92vh;
+  overflow:auto;
+  box-shadow:var(--sh-lg);
+  animation:slideUp .24s cubic-bezier(.22,1,.36,1);
+}
+.handle{width:38px;height:4px;border-radius:99px;background:var(--line-strong);margin:0 auto 14px}
+.big-amt{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.list-i{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.list-i:first-child{border-top:0;padding-top:2px}
+.list-i:last-child{padding-bottom:2px}
+.exp-badge{
+  width:36px;height:36px;
+  border-radius:12px;
+  background:var(--well);
+  display:grid;
+  place-items:center;
+  color:var(--ink);
+  flex:none;
+}
+
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
-<div class="app-shell" id="app-shell">
-<header class="top-header" id="top-header"></header>
-<main class="main-content" id="main-content"></main>
-<nav class="bottom-nav" id="bottom-nav"></nav>
+<div class="app">
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-left">
+        <div class="logo">
+          <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 6.5"/></svg>
+        </div>
+        <div>
+          <h1>Life Manager</h1>
+          <div class="tag">Plan · Track · Achieve</div>
+        </div>
+      </div>
+      <div class="status-pill" id="topDate"></div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main id="app"></main>
 </div>
-<div id="modal-root"></div>
-<div id="confirm-root"></div>
-<div id="snackbar-root"></div>
-<input type="file" id="import-json-input" accept=".json,application/json" class="hidden">
+
+<!-- Floating Navigation Dock -->
+<nav id="nav"></nav>
+
+<!-- Expense Bottom Sheet -->
+<div id="sheet"></div>
+
 <script>
-(function () {
-'use strict';
-const STORAGE_KEY = 'personal_todo_habit_tracker_v1';
-const BUILTIN_CATEGORIES = [
-{ id: 'fitness', name: 'ออกกำลังกาย' },
-{ id: 'study', name: 'การเรียน' },
-{ id: 'shopping', name: 'ซื้อของ' },
-{ id: 'skills', name: 'ฝึกทักษะ' },
-{ id: 'health', name: 'สุขภาพ' },
-{ id: 'work', name: 'งาน' },
-{ id: 'personal', name: 'ส่วนตัว' }
-];
-const PRIORITY_LABELS = {
-high: 'สูง',
-med: 'กลาง',
-low: 'ต่ำ'
+// รายชื่อวันภาษาไทยและชุดไอคอน SVG แบบเส้นคม
+const DAYS=['อา','จ','อ','พ','พฤ','ศ','ส'];
+const IC={
+  routine:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+  workout:'<path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/>',
+  project:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
+  shop:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.5 12h11L21 7H6"/>',
+  skill:'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.3l-5.5 3 1-6.2L3 9.7l6.2-.9z"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  food:'<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>',
+  car:'<path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM7 13h.01M17 13h.01"/>',
+  bag:'<path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/>',
+  house:'<path d="M3 11l9-8 9 8v10H3z"/>',
+  dots:'<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/>'
 };
-const TEMPLATE_TYPE_LABELS = {
-hyrox: 'Hyrox',
-weight: 'เวทเทรนนิ่ง',
-functional: 'ฟังก์ชันนัล',
-cardio: 'คาร์ดิโอ',
-custom: 'กำหนดเอง'
+
+const ico=(k,cls='')=>`<svg class="ico ${cls}" viewBox="0 0 24 24">${IC[k]}</svg>`;
+const TABS=[['routine','งานประจำ'],['workout','ออกกำลัง'],['project','โปรเจค'],['shop','ซื้อของ'],['skill','สกิล']];
+const CATS=[['อาหาร','food'],['เดินทาง','car'],['ช้อปปิ้ง','bag'],['ที่พัก','house'],['อื่นๆ','dots']];
+const CAT_MAP=Object.fromEntries(CATS);
+
+// ฟังก์ชันช่วยเหลือสำหรับ ID, Escape HTML, วันที่ และตัวเลข
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const todayStr=()=>ds(new Date());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmt=n=>Number(n||0).toLocaleString('th-TH',{maximumFractionDigits:2});
+
+// ข้อมูลเริ่มต้น (Seed Data)
+const SEED={
+  routines:[{id:uid(),title:'ซักผ้า',days:[0],time:'09:00',alarm:30,note:'แยกผ้าขาว/สี',done:{}}],
+  workouts:[{id:uid(),name:'วันจันทร์ – อก/ไหล่',ex:[{id:uid(),name:'ดัมเบลล์เพรส',sets:4,reps:'10',done:0},{id:uid(),name:'วิดพื้น',sets:3,reps:'15',done:0}]}],
+  projects:[{id:uid(),title:'บทความ HBR',due:'',note:'',tasks:['หาข้อมูล','ทำสคริป','ทำสไลด์','ทำรายงาน','พรีเซ็น'].map(t=>({id:uid(),title:t,done:false,note:''}))}],
+  shop:[{id:uid(),name:'ไข่ไก่',price:120,qty:1,bought:false},{id:uid(),name:'ข้าวสาร',price:180,qty:1,bought:false}],
+  skills:[{id:uid(),name:'ทำข้าวผัด',count:0,notes:'',log:[]}],
+  exp:[],
+  range:'7',
+  tab:'routine'
 };
-const THAI_DAYS_SHORT = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
-const THAI_DAYS_FULL = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
-const THAI_MONTHS = [
-'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
-'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
-];
-// สร้างรหัสอ้างอิงเฉพาะตัว
-function uid(prefix) {
-return (prefix || 'id') + '' + Date.now().toString(36) + '' + Math.random().toString(36).slice(2, 7);
+
+// โหลดข้อมูลจาก localStorage ('lifeapp') พร้อมตรวจสอบความถูกต้องของโครงสร้าง
+let S;
+try{
+  S=JSON.parse(localStorage.getItem('lifeapp')||'null');
+}catch(e){
+  S=null;
 }
-// แปลงออบเจกต์ Date เป็นสตริง YYYY-MM-DD ตามเวลาท้องถิ่น
-function dateToStr(date) {
-const d = date instanceof Date ? date : new Date(date);
-const y = d.getFullYear();
-const m = String(d.getMonth() + 1).padStart(2, '0');
-const day = String(d.getDate()).padStart(2, '0');
-return y + '-' + m + '-' + day;
-}
-// แปลงสตริง YYYY-MM-DD กลับเป็นออบเจกต์ Date เวลาเที่ยงคืนท้องถิ่น
-function parseDateStr(str) {
-const parts = String(str || '').split('-').map(Number);
-if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
-return new Date();
-}
-return new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0, 0);
-}
-// คำนวณจำนวนวันต่างระหว่างสตริงวันที่สองค่า (dateB - dateA)
-function diffDays(dateStrA, dateStrB) {
-const a = parseDateStr(dateStrA);
-const b = parseDateStr(dateStrB);
-const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
-const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
-return Math.round((utcB - utcA) / 86400000);
-}
-// แสดงวันที่รูปแบบภาษาไทย (ปี พ.ศ.)
-function formatThaiDate(date) {
-const d = date instanceof Date ? date : parseDateStr(date);
-const dayName = THAI_DAYS_FULL[d.getDay()];
-const dayNum = d.getDate();
-const monthName = THAI_MONTHS[d.getMonth()];
-const buddhistYear = d.getFullYear() + 543;
-return 'วัน' + dayName + 'ที่ ' + dayNum + ' ' + monthName + ' ' + buddhistYear;
-}
-function formatShortThaiDate(dateStr) {
-if (!dateStr) return '-';
-const d = parseDateStr(dateStr);
-return d.getDate() + ' ' + THAI_MONTHS[d.getMonth()].slice(0, 6) + ' ' + (d.getFullYear() + 543);
-}
-// ป้องกัน XSS เมื่อแทรกข้อความลงใน HTML
-function escapeHtml(val) {
-return String(val == null ? '' : val)
-.replace(/&/g, '&')
-.replace(/</g, '<')
-.replace(/>/g, '>')
-.replace(/"/g, '"')
-.replace(/'/g, ''');
-}
-// ชุดไอคอน SVG แบบเส้น 24x24 currentColor
-function iconSvg(name) {
-const base = 'width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
-const paths = {
-home: '<path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/>',
-target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
-chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
-layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>',
-gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
-flame: '<path d="M12 2c.5 3.5-1.5 5.5-3 7-1.5 1.5-2 3.5-1.5 5.5A5.5 5.5 0 0 0 13 20a5.5 5.5 0 0 0 5.5-5.5c0-3-2-5.5-3.5-7-.5 1.5-1.5 2.5-3 2.5 0-2.5 0-5.5 0-8z"/>',
-shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
-check: '<polyline points="20 6 9 17 4 12"/>',
-chevronDown: '<polyline points="6 9 12 15 18 9"/>',
-clock: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/>',
-calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
-edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
-trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
-download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
-upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
-bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
-close: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
-play: '<polygon points="5 3 19 12 5 21 5 3"/>'
+if(!S || typeof S!=='object') S=SEED;
+S.routines=Array.isArray(S.routines)?S.routines:SEED.routines;
+S.workouts=Array.isArray(S.workouts)?S.workouts:SEED.workouts;
+S.projects=Array.isArray(S.projects)?S.projects:SEED.projects;
+S.shop=Array.isArray(S.shop)?S.shop:SEED.shop;
+S.skills=Array.isArray(S.skills)?S.skills:SEED.skills;
+S.exp=Array.isArray(S.exp)?S.exp:[];
+S.range=S.range||'7';
+S.tab=TABS.some(t=>t[0]===S.tab)?S.tab:'routine';
+
+const save=()=>{
+  try{
+    const o={};
+    for(const k in S) if(k[0]!=='_') o[k]=S[k];
+    localStorage.setItem('lifeapp',JSON.stringify(o));
+  }catch(e){}
 };
-return '<svg ' + base + '>' + (paths[name] || '') + '</svg>';
+
+const open={};
+const X={open:false,type:'out',cat:'อาหาร',amt:'',date:'',note:''};
+
+/* ==========================================================================
+   iCalendar (.ics) Export System
+   ========================================================================== */
+const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+const BYDAY=['SU','MO','TU','WE','TH','FR','SA'];
+const dtLocal=(d,t)=>ds(d).replace(/-/g,'')+'T'+t.replace(':','')+'00';
+
+function nextDate(days){
+  const d=new Date();
+  for(let i=0;i<8;i++){
+    if(days.includes(d.getDay())) return d;
+    d.setDate(d.getDate()+1);
+  }
+  return d;
 }
-// สร้างข้อมูลเริ่มต้นเมื่อเปิดแอปครั้งแรก
-function createDefaultState() {
-const todayStr = dateToStr(new Date());
-const tpl1Id = uid('tpl');
-const tpl2Id = uid('tpl');
-return {
-version: 1,
-tasks: [
-{
-id: uid('task'),
-title: 'ฝึกซ้อม Hyrox และความแข็งแรง',
-notes: 'วอร์มอัพ 10 นาที เน้นจังหวะการหายใจระหว่างเปลี่ยนสถานี',
-category: 'fitness',
-type: 'recurring',
-schedule: {
-freq: 'daily',
-days: [0, 1, 2, 3, 4, 5, 6],
-dates: [1],
-monthDate: { month: 1, day: 1 },
-onceDate: todayStr
-},
-priority: 'high',
-reminderTime: '18:00',
-reminderEnabled: true,
-streak: 3,
-bestStreak: 5,
-lastDoneDate: null,
-completedAt: null,
-templateId: tpl1Id,
-exercises: [
-{ id: uid('ex'), name: 'วิ่งสลับความเร็ว (Interval Run)', sets: 4, reps: 1, weight: 0, restSec: 60, notes: 'ระยะ 400 เมตรต่อเซ็ต', done: false },
-{ id: uid('ex'), name: 'Wall Balls', sets: 4, reps: 20, weight: 6, restSec: 45, notes: 'ย่อให้สุดแล้วโยนแตะเป้า', done: false },
-{ id: uid('ex'), name: 'Kettlebell Farmers Carry', sets: 3, reps: 1, weight: 16, restSec: 60, notes: 'เดินระยะ 50 เมตรต่อข้าง', done: false }
-],
-subtasks: []
-},
-{
-id: uid('task'),
-title: 'ทบทวนบทเรียนและสรุปเนื้อหา',
-notes: 'ปิดการแจ้งเตือนมือถือระหว่างอ่านหนังสือ 45 นาที',
-category: 'study',
-type: 'recurring',
-schedule: {
-freq: 'daily',
-days: [1, 2, 3, 4, 5],
-dates: [1],
-monthDate: { month: 1, day: 1 },
-onceDate: todayStr
-},
-priority: 'med',
-reminderTime: '20:00',
-reminderEnabled: false,
-streak: 2,
-bestStreak: 4,
-lastDoneDate: null,
-completedAt: null,
-templateId: null,
-exercises: [],
-subtasks: [
-{
-id: uid('sub'),
-title: 'อ่านบทที่ 4 และจดประเด็นสำคัญ',
-done: false,
-items: [
-{ id: uid('itm'), label: 'สรุปคำศัพท์หลัก 15 คำ', done: false, meta: 'สมุดโน้ต' },
-{ id: uid('itm'), label: 'ทำแบบฝึกหัดท้ายบท', done: false, meta: '10 ข้อ' }
-]
-},
-{
-id: uid('sub'),
-title: 'ทบทวนแฟลชการ์ดก่อนนอน',
-done: false,
-items: []
+
+function routineEvent(r){
+  if(!r.days.length) return '';
+  return [
+    'BEGIN:VEVENT',
+    'UID:'+r.id+'@lifeapp',
+    'DTSTAMP:'+dtLocal(new Date(),'00:00'),
+    'DTSTART:'+dtLocal(nextDate(r.days),r.time||'09:00'),
+    'DURATION:PT30M',
+    'RRULE:FREQ=WEEKLY;BYDAY='+r.days.map(x=>BYDAY[x]).join(','),
+    'SUMMARY:'+icsEsc(r.title),
+    'DESCRIPTION:'+icsEsc(r.note),
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:'+icsEsc(r.title),
+    'TRIGGER:-PT'+(r.alarm||0)+'M',
+    'END:VALARM',
+    'END:VEVENT'
+  ].join('\r\n');
 }
-]
-},
-{
-id: uid('task'),
-title: 'ซื้อวัตถุดิบทำอาหารสุขภาพ',
-notes: 'แวะซูเปอร์มาร์เก็ตช่วงเย็น',
-category: 'shopping',
-type: 'once',
-schedule: {
-freq: 'once',
-days: [],
-dates: [],
-monthDate: { month: 1, day: 1 },
-onceDate: todayStr
-},
-priority: 'low',
-reminderTime: null,
-reminderEnabled: false,
-streak: 0,
-bestStreak: 0,
-lastDoneDate: null,
-completedAt: null,
-templateId: null,
-exercises: [],
-subtasks: [
-{ id: uid('sub'), title: 'อกไก่ลอกหนัง', done: false, meta: { qty: '2', unit: 'กก.', price: '170' }, items: [] },
-{ id: uid('sub'), title: 'ไข่ไก่เบอร์ 1', done: false, meta: { qty: '1', unit: 'แผง', price: '135' }, items: [] },
-{ id: uid('sub'), title: 'ข้าวโอ๊ตเต็มเมล็ด', done: false, meta: { qty: '1', unit: 'ถุง', price: '85' }, items: [] }
-]
-},
-{
-id: uid('task'),
-title: 'ฝึกทักษะการเขียนโค้ดและอัลกอริทึม',
-notes: 'เน้นความเข้าใจโครงสร้างข้อมูลและการเขียนโค้ดให้สะอาด',
-category: 'skills',
-type: 'recurring',
-schedule: {
-freq: 'daily',
-days: [0, 1, 2, 3, 4, 5, 6],
-dates: [1],
-monthDate: { month: 1, day: 1 },
-onceDate: todayStr
-},
-priority: 'med',
-reminderTime: null,
-reminderEnabled: false,
-streak: 4,
-bestStreak: 4,
-lastDoneDate: null,
-completedAt: null,
-templateId: null,
-exercises: [],
-subtasks: [
-{ id: uid('sub'), title: 'แก้โจทย์ Array และ Hash Map', done: false, meta: { duration: '25', focus: 'ลดความซับซ้อนของเวลา' }, items: [] },
-{ id: uid('sub'), title: 'ทบทวนโค้ดและเขียนชุดทดสอบ', done: false, meta: { duration: '15', focus: 'จัดการกรณีขอบเขต' }, items: [] }
-]
+
+function projectEvent(p){
+  if(!p.due) return '';
+  const d=new Date(p.due+'T00:00:00'),n=addDays(d,1),c=x=>ds(x).replace(/-/g,'');
+  return [
+    'BEGIN:VEVENT',
+    'UID:'+p.id+'@lifeapp',
+    'DTSTAMP:'+dtLocal(new Date(),'00:00'),
+    'DTSTART;VALUE=DATE:'+c(d),
+    'DTEND;VALUE=DATE:'+c(n),
+    'SUMMARY:'+icsEsc('ส่งงาน: '+p.title),
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:'+icsEsc(p.title),
+    'TRIGGER:-P1D',
+    'END:VALARM',
+    'END:VEVENT'
+  ].join('\r\n');
 }
-],
-templates: [
-{
-id: tpl1Id,
-name: 'Hyrox พื้นฐานครบวงจร',
-type: 'hyrox',
-exercises: [
-{ name: 'วิ่งสลับความเร็ว (Interval Run)', sets: 4, reps: 1, weight: 0, restSec: 60, notes: 'ระยะ 400 เมตรต่อเซ็ต' },
-{ name: 'Wall Balls', sets: 4, reps: 20, weight: 6, restSec: 45, notes: 'ย่อให้สุดแล้วโยนแตะเป้า' },
-{ name: 'Kettlebell Farmers Carry', sets: 3, reps: 1, weight: 16, restSec: 60, notes: 'เดินระยะ 50 เมตรต่อข้าง' }
-]
-},
-{
-id: tpl2Id,
-name: 'เวทเทรนนิ่งช่วงบน (Upper Body)',
-type: 'weight',
-exercises: [
-{ name: 'Dumbbell Bench Press', sets: 4, reps: 10, weight: 15, restSec: 90, notes: 'ควบคุมจังหวะลงช้าๆ' },
-{ name: 'Bent-Over Row', sets: 4, reps: 12, weight: 12, restSec: 75, notes: 'หลังตรง เกร็งแกนกลางลำตัว' },
-{ name: 'Overhead Shoulder Press', sets: 3, reps: 10, weight: 10, restSec: 60, notes: 'ไม่แอ่นหลัง' }
-]
+
+async function exportIcs(events,name){
+  const ev=events.filter(Boolean);
+  if(!ev.length) return toast('ยังไม่มีอะไรให้ส่งออก (เลือกวัน/กำหนดส่งก่อน)');
+  const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LifeApp//TH','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n');
+  try{
+    if(typeof claude!=='undefined' && claude.use){
+      const dl=await claude.use('downloads');
+      if(dl){
+        await dl.save({filename:name+'.ics',data:new Blob([text],{type:'text/calendar'})});
+        return toast('บันทึกไฟล์แล้ว เปิดไฟล์ .ics เพื่อเพิ่มลงปฏิทิน');
+      }
+    }
+  }catch(e){}
+  try{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([text],{type:'text/calendar'}));
+    a.download=name+'.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return toast('ดาวน์โหลดไฟล์ .ics แล้ว');
+  }catch(e){}
+  S._ics=text;
+  render();
 }
-],
-goals: [
-{
-id: uid('goal'),
-title: 'รักษาวินัยออกกำลังกายครบ 20 วันในเดือนนี้',
-description: 'ฝึกต่อเนื่องตามตารางและบันทึกผลทุกครั้ง',
-horizon: 'month',
-targetDate: todayStr,
-milestones: [
-{ id: uid('ms'), title: 'ครบ 5 วันแรก', done: true, targetDate: todayStr },
-{ id: uid('ms'), title: 'ครบ 10 วัน', done: false, targetDate: todayStr },
-{ id: uid('ms'), title: 'ครบ 20 วันตามเป้าหมาย', done: false, targetDate: todayStr }
-]
-},
-{
-id: uid('goal'),
-title: 'ลงแข่งขัน Hyrox ประเภทเดี่ยวให้จบตามเวลาเป้าหมาย',
-description: 'พัฒนาความทนทานของระบบหัวใจและกล้ามเนื้อขา',
-horizon: 'year',
-targetDate: todayStr,
-milestones: [
-{ id: uid('ms'), title: 'วิ่ง 10 กิโลเมตรต่ำกว่า 52 นาที', done: false, targetDate: todayStr },
-{ id: uid('ms'), title: 'ซ้อมจำลองครบ 8 สถานีต่อเนื่อง', done: false, targetDate: todayStr }
-]
+
+// Toast Notification (ไม่ใช้ alert() เด็ดขาด)
+let tt;
+function toast(m){
+  let t=document.getElementById('toast');
+  if(!t){
+    t=document.createElement('div');
+    t.id='toast';
+    t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#18181b;color:#fff;padding:10px 18px;border-radius:99px;font-size:13px;font-weight:500;z-index:20;box-shadow:0 10px 25px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1)';
+    document.body.append(t);
+  }
+  t.textContent=m;
+  t.style.display='block';
+  clearTimeout(tt);
+  tt=setTimeout(()=>t.style.display='none',2800);
 }
-],
-history: {},
-player: {
-globalStreak: 3,
-bestGlobalStreak: 5,
-shields: 1,
-lastActiveDate: todayStr,
-streakAwardedDate: null,
-customCategories: []
-},
-settings: {
-dailyReminderTime: '20:30',
-notificationsEnabled: false
+
+/* ==========================================================================
+   Skill Level Calculation
+   ========================================================================== */
+const LV=[[0,'มือใหม่'],[3,'ฝึกหัด'],[10,'คล่อง'],[25,'เชี่ยวชาญ'],[50,'เซียน']];
+function lvl(c){
+  let i=0;
+  LV.forEach((l,k)=>{if(c>=l[0])i=k});
+  const nx=LV[i+1];
+  return{i:i+1,name:LV[i][1],cur:c-LV[i][0],need:nx?nx[0]-LV[i][0]:0,max:!nx};
 }
-};
+
+/* ==========================================================================
+   Analytics & SVG Charts
+   ========================================================================== */
+const rangeDays=()=>S.range==='all'?365:+S.range;
+function actOn(date){
+  let n=0;
+  S.routines.forEach(r=>{if(r.done && r.done[date])n++});
+  S.skills.forEach(k=>{if(Array.isArray(k.log))n+=k.log.filter(x=>x===date).length});
+  return n;
 }
-let state = null;
-// สถานะส่วนติดต่อผู้ใช้ชั่วคราวในหน่วยความจำ
-const ui = {
-activeTab: 'today',
-goalHorizon: 'month',
-expandedTaskIds: {},
-completedCollapsed: false,
-currentDateStr: dateToStr(new Date()),
-taskModal: null,      // { mode: 'add'|'edit', draft: Task, error: '' }
-goalModal: null,      // { mode: 'add'|'edit', draft: Goal, error: '' }
-templateModal: null,  // { mode: 'add'|'edit', draft: WorkoutTemplate, error: '' }
-confirmModal: null,   // { title, message, confirmLabel, danger, onConfirm }
-renamingCatId: null,
-renamingCatName: '',
-newCatName: ''
-};
-let snackbarTimer = null;
-const firedNotifications = new Set();
-// บันทึกสถานะทั้งหมดลง localStorage
-function save() {
-try {
-localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-} catch (err) {
-console.error('ไม่สามารถบันทึกข้อมูลลง localStorage ได้:', err);
+function expOn(date){
+  return S.exp.filter(e=>e.type==='out'&&e.date===date).reduce((a,e)=>a+e.amt,0);
 }
+function sumRange(fn,end,n){
+  let t=0;
+  for(let i=0;i<n;i++) t+=fn(ds(addDays(end,-i)));
+  return t;
 }
-// โหลดสถานะจาก localStorage และตรวจสอบความสมบูรณ์ของโครงสร้างข้อมูล
-function load() {
-try {
-const raw = localStorage.getItem(STORAGE_KEY);
-if (!raw) {
-state = createDefaultState();
-save();
-return state;
+function pct(cur,prev){return prev>0?Math.round((cur-prev)/prev*100):null}
+function trendTxt(p){return p===null?'':`<span class="up">${p>=0?'↑':'↓'} ${Math.abs(p)}%</span>`}
+
+function bars(fn){
+  const v=[];
+  for(let i=6;i>=0;i--) v.push(fn(ds(addDays(new Date(),-i))));
+  const m=Math.max(1,...v);
+  return `<svg viewBox="0 0 74 34" width="74" height="34">${v.map((x,i)=>{
+    const h=Math.max(3,x/m*30);
+    return `<rect x="${i*10.5+1}" y="${34-h}" width="7" height="${h}" rx="2.5" fill="${i===6?'#18181b':'#d4d4d8'}"/>`;
+  }).join('')}</svg>`;
 }
-const parsed = JSON.parse(raw);
-if (!parsed || typeof parsed !== 'object') {
-state = createDefaultState();
-save();
-return state;
+
+function line(){
+  const pts=[],lb=[];
+  for(let i=6;i>=0;i--){
+    const d=addDays(new Date(),-i);
+    pts.push(actOn(ds(d)));
+    lb.push(DAYS[d.getDay()]);
+  }
+  const m=Math.max(1,...pts),W=190,H=82,xs=i=>12+i*(W-24)/6,ys=v=>H-10-v/m*(H-24);
+  const path=pts.map((v,i)=>(i?'L':'M')+xs(i)+' '+ys(v)).join('');
+  return `<svg viewBox="0 0 ${W} ${H+16}" width="100%">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18181b" stop-opacity=".14"/><stop offset="1" stop-color="#18181b" stop-opacity="0"/></linearGradient></defs>
+    <line x1="12" y1="${H-10}" x2="${W-12}" y2="${H-10}" stroke="#e4e4e7" stroke-dasharray="2 2" stroke-width="1"/>
+    <path d="${path}L${xs(6)} ${H-10}L${xs(0)} ${H-10}Z" fill="url(#g)"/>
+    <path d="${path}" stroke="#18181b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    ${pts.map((v,i)=>`<circle cx="${xs(i)}" cy="${ys(v)}" r="${i===6?3.2:2.4}" fill="${i===6?'#18181b':'#fff'}" stroke="#18181b" stroke-width="1.6"/>`).join('')}
+    ${lb.map((t,i)=>`<text x="${xs(i)}" y="${H+10}" font-size="8.5" font-weight="${i===6?'700':'500'}" text-anchor="middle" fill="${i===6?'#18181b':'#71717a'}">${t}</text>`).join('')}
+  </svg>`;
 }
-state = {
-version: 1,
-tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
-templates: Array.isArray(parsed.templates) ? parsed.templates : [],
-goals: Array.isArray(parsed.goals) ? parsed.goals : [],
-history: parsed.history && typeof parsed.history === 'object' ? parsed.history : {},
-player: {
-globalStreak: Number(parsed.player && parsed.player.globalStreak) || 0,
-bestGlobalStreak: Number(parsed.player && parsed.player.bestGlobalStreak) || 0,
-shields: Number(parsed.player && parsed.player.shields) || 0,
-lastActiveDate: (parsed.player && parsed.player.lastActiveDate) || null,
-streakAwardedDate: (parsed.player && parsed.player.streakAwardedDate) || null,
-customCategories: Array.isArray(parsed.player && parsed.player.customCategories)
-? parsed.player.customCategories
-: []
-},
-settings: {
-dailyReminderTime: (parsed.settings && parsed.settings.dailyReminderTime) || '',
-notificationsEnabled: Boolean(parsed.settings && parsed.settings.notificationsEnabled)
+
+function ring(p){
+  const r=40,c=2*Math.PI*r;
+  return `<svg viewBox="0 0 100 100" width="104" height="104" style="display:block;margin:4px auto">
+    <circle cx="50" cy="50" r="${r}" stroke="#e4e4e7" stroke-width="8" fill="none"/>
+    <circle cx="50" cy="50" r="${r}" stroke="#18181b" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 50 50)"/>
+    <text x="50" y="56" font-size="20" font-weight="700" text-anchor="middle" fill="#18181b">${p}%</text>
+  </svg>`;
 }
-};
-return state;
-} catch (err) {
-console.error('ไม่สามารถโหลดข้อมูลจาก localStorage ได้:', err);
-state = createDefaultState();
-save();
-return state;
+
+function dash(){
+  const n=rangeDays(),end=new Date();
+  let exp=0,done=0;
+  S.routines.forEach(r=>{
+    for(let i=0;i<n;i++){
+      const d=addDays(end,-i);
+      if(r.days.includes(d.getDay())){
+        exp++;
+        if(r.done && r.done[ds(d)]) done++;
+      }
+    }
+  });
+  const p=exp?Math.round(done/exp*100):0;
+  const e1=sumRange(expOn,end,n),e0=sumRange(expOn,addDays(end,-n),n);
+  const a1=sumRange(actOn,end,n),a0=sumRange(actOn,addDays(end,-n),n);
+  const all=S.range==='all';
+  return `<div class="card">
+    <div class="row" style="margin-bottom:14px">
+      ${ico('chart')}<b class="grow" style="font-size:15.5px">สรุปภาพรวม</b>
+      <div class="rng">${[['7','7 วัน'],['30','30 วัน'],['90','90 วัน'],['all','ทั้งหมด']].map(r=>`<span class="${S.range===r[0]?'on':''}" data-act="range" data-r="${r[0]}">${r[1]}</span>`).join('')}</div>
+    </div>
+    <div class="grid2">
+      <div class="inner">
+        <div class="mute" style="font-weight:600">ทำงานประจำครบ</div>
+        ${ring(p)}
+        <div class="mute" style="text-align:center">${done}/${exp} ครั้ง</div>
+      </div>
+      <div class="inner" style="display:flex;flex-direction:column;justify-content:space-between">
+        <div class="mute" style="font-weight:600">แนวโน้ม 7 วัน</div>
+        ${line()}
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="inner">
+        <div class="mute" style="font-weight:600">ค่าใช้จ่าย</div>
+        <div class="big">฿${fmt(e1)}</div>
+        <div class="row"><span class="grow">${all?'':trendTxt(pct(e1,e0))}</span>${bars(expOn)}</div>
+      </div>
+      <div class="inner">
+        <div class="mute" style="font-weight:600">กิจกรรมรวม</div>
+        <div class="big">${a1} ครั้ง</div>
+        <div class="row"><span class="grow">${all?'':trendTxt(pct(a1,a0))}</span>${bars(actOn)}</div>
+      </div>
+    </div>
+  </div>`;
 }
+
+/* ==========================================================================
+   Views (5 Main Tabs + Expense Bottom Sheet)
+   ========================================================================== */
+const sec=(k,t,s)=>`<div class="sec"><div class="sec-ico">${ico(k)}</div><div><b>${t}</b><small>${s}</small></div></div>`;
+
+// Tab 1: งานประจำ
+function vRoutine(){
+  const td=todayStr(),dow=new Date().getDay();
+  let h=`<div class="card head">${ico('cal')}<b style="font-size:14.5px">${new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b></div>`;
+  h+=sec('routine','งานประจำ','เลือกวัน เวลา และแจ้งเตือนล่วงหน้า เพื่อส่งออกเข้าปฏิทิน (.ics)');
+  S.routines.forEach(r=>{
+    const isToday=r.days.includes(dow),dn=r.done && r.done[td];
+    h+=`<div class="card ${isToday?'today':''}" data-id="${r.id}">
+      <div class="row">
+        <input type="checkbox" ${dn?'checked':''} data-act="rdone" ${isToday?'':'disabled'}>
+        <input class="grow name ${dn?'done':''}" value="${esc(r.title)}" data-f="routines.title">
+        ${isToday?'<span class="badge-today">วันนี้</span>':''}
+        <button class="x" data-act="rdel" title="ลบ">✕</button>
+      </div>
+      <div class="chips">${DAYS.map((d,i)=>`<div class="chip ${r.days.includes(i)?'on':''}" data-act="rday" data-d="${i}">${d}</div>`).join('')}</div>
+      <div class="grid2">
+        <div class="field-box"><label>เวลา</label><input type="time" value="${r.time}" data-f="routines.time"></div>
+        <div class="field-box"><label>เตือนล่วงหน้า (นาที)</label><input type="number" min="0" value="${r.alarm}" data-f="routines.alarm"></div>
+      </div>
+      <textarea placeholder="รายละเอียดเพิ่มเติม..." data-f="routines.note">${esc(r.note)}</textarea>
+      <div class="row" style="margin-top:12px">
+        <span class="mute grow">ทำสำเร็จแล้ว ${Object.keys(r.done||{}).length} ครั้ง</span>
+        <button class="sm ghost" data-act="rics">${ico('cal')} ลงปฏิทิน</button>
+      </div>
+    </div>`;
+  });
+  h+=`<div class="add"><input id="newR" class="grow" data-enter="radd" placeholder="เพิ่มงานประจำ เช่น ล้างห้องน้ำ"><button class="p" data-act="radd">เพิ่ม</button></div>`;
+  if(S.routines.length) h+=`<button class="fw" data-act="rall" style="margin-top:6px">${ico('cal')} ส่งออกทั้งหมดเข้าปฏิทิน (.ics)</button>`;
+  if(S._ics) h+=`<div class="card"><div class="mute">แตะเพื่อคัดลอกข้อความทั้งหมดไปบันทึกเป็นไฟล์ .ics</div><textarea readonly onclick="this.select()" style="min-height:140px;font-family:monospace;font-size:12px">${esc(S._ics)}</textarea></div>`;
+  return h;
 }
-// แสดงแถบแจ้งเตือนชั่วคราว 2 วินาที
-function showSnackbar(message, isError) {
-const root = document.getElementById('snackbar-root');
-if (!root) return;
-if (snackbarTimer) {
-clearTimeout(snackbarTimer);
+
+// Tab 2: ออกกำลัง
+function vWorkout(){
+  let h=sec('workout','ตารางออกกำลังกาย','แตะตัวเลขวงกลมเพื่อบันทึกเซ็ตที่ทำสำเร็จ');
+  S.workouts.forEach(w=>{
+    const tot=w.ex.reduce((a,e)=>a+e.sets,0),dn=w.ex.reduce((a,e)=>a+Math.min(e.done,e.sets),0);
+    h+=`<div class="card" data-id="${w.id}">
+      <div class="row">${ico('workout')}<input class="grow name" value="${esc(w.name)}" data-f="workouts.name"><button class="x" data-act="wdel">✕</button></div>
+      <div class="bar"><i style="width:${tot?dn/tot*100:0}%"></i></div>
+      <div class="row"><span class="mute grow">${dn}/${tot} เซ็ต · ${w.ex.filter(e=>e.done>=e.sets).length}/${w.ex.length} ท่า</span></div>`;
+    w.ex.forEach(e=>{
+      h+=`<div class="sub" data-ex="${e.id}">
+        <div class="row"><input class="grow name" value="${esc(e.name)}" data-f="ex.name"><button class="x" data-act="edel">✕</button></div>
+        <div class="row" style="margin-top:8px">
+          <span class="mute">จำนวนเซ็ต</span>
+          <input class="pill" type="number" min="1" style="width:64px" value="${e.sets}" data-f="ex.sets">
+          <span class="mute">ครั้ง/เซ็ต</span>
+          <input class="pill" style="width:76px" value="${esc(e.reps)}" data-f="ex.reps">
+        </div>
+        <div class="sets">${Array.from({length:e.sets},(_,i)=>`<div class="set ${i<e.done?'on':''}" data-act="set" data-i="${i}">${i+1}</div>`).join('')}</div>
+      </div>`;
+    });
+    h+=`<div class="add" style="background:var(--well);border:0;box-shadow:none"><input class="grow" placeholder="ชื่อท่าออกกำลังกายใหม่" data-new="ex" data-enter-closest="eadd"><button class="p sm" data-act="eadd">+ เพิ่มท่า</button></div>
+      <button class="sm ghost" data-act="wreset">↺ รีเซ็ตเซ็ต</button>
+    </div>`;
+  });
+  h+=`<div class="add"><input id="newW" class="grow" data-enter="wadd" placeholder="เพิ่มโปรแกรมวันใหม่ เช่น วันพุธ – ขา"><button class="p" data-act="wadd">เพิ่ม</button></div>`;
+  return h;
 }
-root.innerHTML = '<div class="snackbar' + (isError ? ' error' : '') + '">' + escapeHtml(message) + '</div>';
-snackbarTimer = setTimeout(function () {
-root.innerHTML = '';
-}, 2000);
+
+// Tab 3: โปรเจค
+function vProject(){
+  let h=sec('project','โปรเจค & งานทั่วไป','แตกงานย่อย ติดตามความคืบหน้า และจดบันทึกแต่ละขั้นตอน');
+  S.projects.forEach(p=>{
+    const d=p.tasks.filter(t=>t.done).length,n=p.tasks.length;
+    h+=`<div class="card" data-id="${p.id}">
+      <div class="row"><input class="grow name" style="font-size:16.5px" value="${esc(p.title)}" data-f="projects.title"><button class="x" data-act="pdel">✕</button></div>
+      <div class="bar"><i style="width:${n?d/n*100:0}%"></i></div>
+      <div class="row" style="margin-top:4px">
+        <span class="mute grow">${d}/${n} เสร็จ</span>
+        <span class="mute">ส่ง</span>
+        <input type="date" style="width:146px;padding:6px 10px;font-size:13px" value="${p.due}" data-f="projects.due">
+        <button class="sm ghost" data-act="pics" title="ส่งออกวันส่งงาน">${ico('cal')}</button>
+      </div>
+      <textarea placeholder="โน้ตรวมของโปรเจค (ลิงก์ แหล่งข้อมูล ไอเดีย)..." data-f="projects.note">${esc(p.note)}</textarea>`;
+    p.tasks.forEach(t=>{
+      const o=open[t.id];
+      h+=`<div class="sub" data-tid="${t.id}">
+        <div class="row">
+          <input type="checkbox" ${t.done?'checked':''} data-act="tdone">
+          <div class="grow ${t.done?'done':''}" data-act="ttog" style="cursor:pointer;font-weight:500">${esc(t.title)} ${t.note?'<span class="mute">· มีโน้ต</span>':''}</div>
+          <button class="sm ghost" data-act="ttog" style="padding:4px 9px">${o?'▲':'▼'}</button>
+          <button class="x" data-act="tdel">✕</button>
+        </div>
+        ${o?`<textarea placeholder="เขียนรายละเอียดของงานย่อยนี้..." style="min-height:96px" data-f="tasks.note">${esc(t.note)}</textarea>`:''}
+      </div>`;
+    });
+    h+=`<div class="add" style="background:var(--well);border:0;box-shadow:none"><input class="grow" placeholder="เพิ่มงานย่อย..." data-new="task" data-enter-closest="tadd"><button class="p sm" data-act="tadd">+ งาน</button></div>
+    </div>`;
+  });
+  h+=`<div class="add"><input id="newP" class="grow" data-enter="padd" placeholder="สร้างโปรเจคใหม่..."><button class="p" data-act="padd">เพิ่ม</button></div>`;
+  return h;
 }
-// เปิดกล่องยืนยันภาษาไทยสำหรับคำสั่งสำคัญหรือการลบข้อมูล
-function openConfirm(options) {
-ui.confirmModal = {
-title: options.title || 'ยืนยันการดำเนินการ',
-message: options.message || '',
-confirmLabel: options.confirmLabel || 'ยืนยัน',
-danger: Boolean(options.danger),
-onConfirm: options.onConfirm
-};
-renderConfirmModal();
+
+// Tab 4: ซื้อของ & ค่าใช้จ่าย
+function vShop(){
+  const all=S.shop.reduce((a,i)=>a+i.price*i.qty,0),got=S.shop.filter(i=>i.bought).reduce((a,i)=>a+i.price*i.qty,0);
+  let h=sec('shop','ลิสต์ซื้อของ','คำนวณยอดรวมอัตโนมัติ พร้อมบันทึกค่าใช้จ่าย');
+  h+=`<div class="total">
+    <div class="mute">ยอดรวมทั้งหมด</div>
+    <b>฿${fmt(all)}</b>
+    <div class="total-foot">
+      <span>ซื้อแล้ว ฿${fmt(got)}</span>
+      <span>ยังต้องจ่าย ฿${fmt(all-got)}</span>
+    </div>
+  </div>`;
+  S.shop.forEach(i=>{
+    h+=`<div class="card" data-id="${i.id}">
+      <div class="row">
+        <input type="checkbox" ${i.bought?'checked':''} data-act="sbuy">
+        <input class="grow name ${i.bought?'done':''}" value="${esc(i.name)}" data-f="shop.name">
+        <button class="x" data-act="sdel">✕</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <span class="mute">฿</span>
+        <input class="pill" type="number" min="0" style="flex:1" value="${i.price}" data-f="shop.price">
+        <span class="mute">×</span>
+        <input class="pill" type="number" min="1" style="width:68px" value="${i.qty}" data-f="shop.qty">
+        <b style="white-space:nowrap;min-width:72px;text-align:right;font-size:15.5px">฿${fmt(i.price*i.qty)}</b>
+      </div>
+    </div>`;
+  });
+  h+=`<div class="add"><input id="newS" class="grow" data-enter="sadd" placeholder="รายการของที่จะซื้อ"><input id="newSP" type="number" data-enter="sadd" placeholder="ราคา" style="width:88px;border-left:1px solid var(--line);border-radius:0"><button class="p" data-act="sadd">เพิ่ม</button></div>`;
+
+  const rec=[...S.exp].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+  h+=`<div class="sec"><div class="sec-ico">${ico('wallet')}</div><div class="grow"><b>ค่าใช้จ่าย</b><small>บันทึกรายรับ–รายจ่ายประจำวัน</small></div><button class="p sm" data-act="xopen">+ บันทึก</button></div>`;
+  if(rec.length){
+    h+=`<div class="card">${rec.map(e=>`<div class="list-i" data-eid="${e.id}">
+      <div class="exp-badge">${ico(CAT_MAP[e.cat]||'dots')}</div>
+      <div class="grow">
+        <div class="title">${esc(e.cat)}</div>
+        <div class="mute">${e.date}${e.note?' · '+esc(e.note):''}</div>
+      </div>
+      <b style="font-size:15px;color:${e.type==='out'?'var(--ink)':'var(--ink-2)'}">${e.type==='out'?'−':'+'}฿${fmt(e.amt)}</b>
+      <button class="x" data-act="xdel">✕</button>
+    </div>`).join('')}</div>`;
+  }
+  return h;
 }
-function closeConfirm() {
-ui.confirmModal = null;
-renderConfirmModal();
+
+// Tab 5: สกิล & สรุปภาพรวม
+function vSkill(){
+  let h=dash()+sec('skill','ทักษะความสามารถ','กด “+1 ทำสำเร็จ” ทุกครั้งที่ฝึกฝนเพื่อสะสมเลเวล');
+  S.skills.forEach(k=>{
+    const l=lvl(k.count);
+    h+=`<div class="card" data-id="${k.id}">
+      <div class="row">
+        <input class="grow name" value="${esc(k.name)}" data-f="skills.name">
+        <span class="lv">Lv.${l.i} ${l.name}</span>
+        <button class="x" data-act="kdel">✕</button>
+      </div>
+      <div class="bar"><i style="width:${l.max?100:l.cur/l.need*100}%"></i></div>
+      <div class="row">
+        <span class="mute grow">สำเร็จ ${k.count} ครั้ง${l.max?' · สูงสุดแล้ว':` · อีก ${l.need-l.cur} ครั้ง`}</span>
+        <button class="sm ghost" data-act="kminus" style="width:32px;padding:6px 0">−</button>
+        <button class="p sm" data-act="kplus">+1 ทำสำเร็จ</button>
+      </div>
+      <textarea placeholder="บันทึกสูตร เทคนิค หรือสิ่งที่เรียนรู้..." data-f="skills.notes">${esc(k.notes)}</textarea>
+      ${k.log && k.log.length?`<div class="mute" style="margin-top:8px">บันทึกล่าสุด: ${k.log.slice(-3).reverse().join(' · ')}</div>`:''}
+    </div>`;
+  });
+  h+=`<div class="add"><input id="newK" class="grow" data-enter="kadd" placeholder="เพิ่มทักษะใหม่ เช่น ทำต้มยำ"><button class="p" data-act="kadd">เพิ่ม</button></div>`;
+  return h;
 }
-function renderConfirmModal() {
-const root = document.getElementById('confirm-root');
-if (!root) return;
-if (!ui.confirmModal) {
-root.innerHTML = '';
-return;
+
+const VIEWS={routine:vRoutine,workout:vWorkout,project:vProject,shop:vShop,skill:vSkill};
+
+// Bottom Sheet สำหรับบันทึกค่าใช้จ่าย
+function vSheet(){
+  return `<div class="sheetbox">
+    <div class="handle"></div>
+    <div class="row" style="margin-bottom:16px">
+      <b class="grow" style="font-size:18px">บันทึกค่าใช้จ่าย</b>
+      <button class="sm ghost" data-act="xclose" style="width:32px;height:32px;padding:0">✕</button>
+    </div>
+    <div class="seg">
+      <div class="${X.type==='out'?'on':''}" data-act="xtype" data-t="out">รายจ่าย</div>
+      <div class="${X.type==='in'?'on':''}" data-act="xtype" data-t="in">รายรับ</div>
+    </div>
+    <div class="mute" style="margin:16px 4px 6px;font-weight:600">จำนวนเงิน</div>
+    <div class="row" style="background:var(--well);padding:8px 14px;border-radius:16px">
+      <span class="big-amt" style="color:var(--mute)">฿</span>
+      <input class="big-amt" style="background:transparent;border:0;box-shadow:none;padding:4px 6px" type="number" min="0" inputmode="decimal" placeholder="0.00" value="${esc(X.amt)}" data-x="amt">
+    </div>
+    <div class="mute" style="margin:16px 4px 8px;font-weight:600">หมวดหมู่</div>
+    <div class="cats">${CATS.map(c=>`<div class="cat ${X.cat===c[0]?'on':''}" data-act="xcat" data-c="${c[0]}">${ico(c[1])}${c[0]}</div>`).join('')}</div>
+    <div class="mute" style="margin:16px 4px 6px;font-weight:600">วันที่</div>
+    <input type="date" value="${X.date}" data-x="date">
+    <textarea placeholder="หมายเหตุเพิ่มเติม..." data-x="note">${esc(X.note)}</textarea>
+    <button class="p fw" style="margin-top:16px" data-act="xsave">บันทึกรายการ</button>
+  </div>`;
 }
-const c = ui.confirmModal;
-root.innerHTML =
-'<div class="modal-backdrop" data-action="close-confirm">' +
-'<div class="modal-sheet modal-center" role="dialog" aria-modal="true">' +
-'<div class="modal-header">' +
-'<div class="modal-title">' + escapeHtml(c.title) + '</div>' +
-'<button type="button" class="btn btn-sm" data-action="close-confirm" aria-label="ปิด">' + iconSvg('close') + '</button>' +
-'</div>' +
-'<div class="modal-body">' +
-'<p style="color:var(--text);font-size:14px;line-height:1.6;">' + escapeHtml(c.message) + '</p>' +
-'</div>' +
-'<div class="modal-footer">' +
-'<button type="button" class="btn" data-action="close-confirm">ยกเลิก</button>' +
-'<button type="button" class="btn ' + (c.danger ? 'btn-danger-solid' : 'btn-primary') + '" data-action="accept-confirm">' + escapeHtml(c.confirmLabel) + '</button>' +
-'</div>' +
-'</div>' +
-'</div>';
+
+// ฟังก์ชัน Render หลักของแอป
+function render(){
+  const tdEl=document.getElementById('topDate');
+  if(tdEl) tdEl.textContent=new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-tab="${t[0]}">${ico(t[0])}${t[1]}</button>`).join('');
+  document.getElementById('app').innerHTML=VIEWS[S.tab]();
+  const sh=document.getElementById('sheet');
+  sh.className=X.open?'show':'';
+  sh.innerHTML=X.open?vSheet():'';
+  save();
 }
-// คืนค่ารายการหมวดหมู่ทั้งหมด (ค่าเริ่มต้น + หมวดหมู่ที่ผู้ใช้สร้าง)
-function getAllCategories() {
-return BUILTIN_CATEGORIES.concat(state.player.customCategories || []);
-}
-function getCategoryName(catId) {
-const found = getAllCategories().find(function (c) { return c.id === catId; });
-return found ? found.name : 'ส่วนตัว';
-}
-// ตรวจสอบว่าตารางเวลาของงานตรงกับวันที่ระบุหรือไม่
-function isTaskScheduledOnDate(task, date) {
-if (!task || !task.schedule) return false;
-const d = date instanceof Date ? date : parseDateStr(date);
-const dStr = dateToStr(d);
-const sch = task.schedule;
-// หากเป็นงานครั้งเดียวและทำเสร็จในวันก่อนหน้าแล้ว ไม่ต้องแสดงในวันถัดไป
-if (task.type === 'once' && task.completedAt) {
-const doneDay = task.completedAt.slice(0, 10);
-if (doneDay !== dStr) return false;
-}
-switch (sch.freq) {
-case 'daily':
-return true;
-case 'weekly':
-return Array.isArray(sch.days) && sch.days.includes(d.getDay());
-case 'monthly':
-return Array.isArray(sch.dates) && sch.dates.includes(d.getDate());
-case 'yearly':
-return Boolean(
-sch.monthDate &&
-Number(sch.monthDate.month) === (d.getMonth() + 1) &&
-Number(sch.monthDate.day) === d.getDate()
-);
-case 'once':
-if (sch.onceDate === dStr) return true;
-if (task.completedAt && task.completedAt.slice(0, 10) === dStr) return true;
-return false;
-default:
-return false;
-}
-}
-// คืนค่ารายการงานทั้งหมดที่ต้องทำในวันที่ระบุ
-function tasksDueOn(date) {
-const d = date instanceof Date ? date : parseDateStr(date);
-return state.tasks.filter(function (task) {
-return isTaskScheduledOnDate(task, d);
+
+/* ==========================================================================
+   Event Delegation (Click, Keyboard Enter, Input, Change)
+   ========================================================================== */
+const up=(el,sel)=>el.closest(sel);
+
+// รองรับการกด Enter ในช่องเพิ่มรายการ
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter') return;
+  const act=e.target.dataset.enter;
+  if(act){
+    e.preventDefault();
+    const btn=document.querySelector(`[data-act="${act}"]`);
+    if(btn) btn.click();
+  }
+  const cAct=e.target.dataset.enterClosest;
+  if(cAct){
+    e.preventDefault();
+    const card=up(e.target,'[data-id]');
+    const btn=card && card.querySelector(`[data-act="${cAct}"]`);
+    if(btn) btn.click();
+  }
 });
-}
-// ตรวจสอบและเตรียมบันทึกประวัติของวันที่ระบุ
-function ensureHistoryDay(dateStr) {
-if (!state.history[dateStr]) {
-state.history[dateStr] = { doneTaskIds: [], doneItemIds: [], notes: '' };
-}
-if (!Array.isArray(state.history[dateStr].doneTaskIds)) {
-state.history[dateStr].doneTaskIds = [];
-}
-if (!Array.isArray(state.history[dateStr].doneItemIds)) {
-state.history[dateStr].doneItemIds = [];
-}
-return state.history[dateStr];
-}
-// ตรวจสอบว่างานทำเสร็จแล้วในวันนี้หรือไม่
-function isTaskDoneToday(taskId) {
-const todayStr = dateToStr(new Date());
-const dayRec = state.history[todayStr];
-if (dayRec && Array.isArray(dayRec.doneTaskIds) && dayRec.doneTaskIds.includes(taskId)) {
-return true;
-}
-const task = state.tasks.find(function (t) { return t.id === taskId; });
-if (task && task.type === 'once' && task.completedAt && task.completedAt.slice(0, 10) === todayStr) {
-return true;
-}
-return false;
-}
-// ปรับสถานะการติ๊กของรายการย่อยทั้งหมดให้ตรงกับประวัติของวันนี้
-function syncTodayChildrenState() {
-const todayStr = dateToStr(new Date());
-const dayRec = ensureHistoryDay(todayStr);
-const doneItems = new Set(dayRec.doneItemIds);
-state.tasks.forEach(function (task) {
-if (Array.isArray(task.exercises)) {
-task.exercises.forEach(function (ex) {
-ex.done = doneItems.has(ex.id);
+
+// จัดการการคลิกปุ่มและการ์ดทั้งหมด
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]');
+  if(tb){
+    S.tab=tb.dataset.tab;
+    window.scrollTo({top:0,behavior:'smooth'});
+    return render();
+  }
+  if(e.target.id==='sheet'){
+    X.open=false;
+    return render();
+  }
+  const el=e.target.closest('[data-act]');
+  if(!el) return;
+
+  const a=el.dataset.act,card=up(el,'[data-id]'),id=card&&card.dataset.id;
+  const g=arr=>S[arr].find(x=>x.id===id);
+  const val=i=>document.getElementById(i).value.trim();
+
+  switch(a){
+    case 'radd':{const t=val('newR');if(t)S.routines.push({id:uid(),title:t,days:[],time:'09:00',alarm:30,note:'',done:{}});break}
+    case 'rdel':S.routines=S.routines.filter(x=>x.id!==id);break;
+    case 'rday':{const r=g('routines'),d=+el.dataset.d;r.days=r.days.includes(d)?r.days.filter(x=>x!==d):[...r.days,d].sort();break}
+    case 'rdone':{const r=g('routines'),t=todayStr();r.done=r.done||{};r.done[t]?delete r.done[t]:r.done[t]=true;break}
+    case 'rics':return exportIcs([routineEvent(g('routines'))],'routine');
+    case 'rall':return exportIcs(S.routines.map(routineEvent),'all-routines');
+    case 'wadd':{const t=val('newW');if(t)S.workouts.push({id:uid(),name:t,ex:[]});break}
+    case 'wdel':S.workouts=S.workouts.filter(x=>x.id!==id);break;
+    case 'wreset':g('workouts').ex.forEach(x=>x.done=0);break;
+    case 'eadd':{const i=card.querySelector('[data-new=ex]'),t=i.value.trim();if(t)g('workouts').ex.push({id:uid(),name:t,sets:3,reps:'10',done:0});break}
+    case 'edel':{const w=g('workouts'),eid=up(el,'[data-ex]').dataset.ex;w.ex=w.ex.filter(x=>x.id!==eid);break}
+    case 'set':{const w=g('workouts'),x=w.ex.find(x=>x.id===up(el,'[data-ex]').dataset.ex),i=+el.dataset.i;x.done=(x.done===i+1)?i:i+1;break}
+    case 'padd':{const t=val('newP');if(t)S.projects.push({id:uid(),title:t,due:'',note:'',tasks:[]});break}
+    case 'pdel':S.projects=S.projects.filter(x=>x.id!==id);break;
+    case 'pics':return exportIcs([projectEvent(g('projects'))],'deadline');
+    case 'tadd':{const i=card.querySelector('[data-new=task]'),t=i.value.trim();if(t)g('projects').tasks.push({id:uid(),title:t,done:false,note:''});break}
+    case 'tdel':{const p=g('projects'),tid=up(el,'[data-tid]').dataset.tid;p.tasks=p.tasks.filter(x=>x.id!==tid);break}
+    case 'tdone':{const p=g('projects'),t=p.tasks.find(x=>x.id===up(el,'[data-tid]').dataset.tid);t.done=!t.done;break}
+    case 'ttog':{const tid=up(el,'[data-tid]').dataset.tid;open[tid]=!open[tid];break}
+    case 'sadd':{const t=val('newS');if(t)S.shop.push({id:uid(),name:t,price:+document.getElementById('newSP').value||0,qty:1,bought:false});break}
+    case 'sdel':S.shop=S.shop.filter(x=>x.id!==id);break;
+    case 'sbuy':g('shop').bought=!g('shop').bought;break;
+    case 'kadd':{const t=val('newK');if(t)S.skills.push({id:uid(),name:t,count:0,notes:'',log:[]});break}
+    case 'kdel':S.skills=S.skills.filter(x=>x.id!==id);break;
+    case 'kplus':{const k=g('skills');k.count++;k.log=k.log||[];k.log.push(todayStr());if(lvl(k.count).i>lvl(k.count-1).i)toast('เลเวลอัป! '+k.name+' → '+lvl(k.count).name);break}
+    case 'kminus':{const k=g('skills');if(k.count>0){k.count--;if(k.log)k.log.pop()}break}
+    case 'range':S.range=el.dataset.r;break;
+    case 'xopen':X.open=true;X.amt='';X.note='';X.date=todayStr();break;
+    case 'xclose':X.open=false;break;
+    case 'xtype':X.type=el.dataset.t;break;
+    case 'xcat':X.cat=el.dataset.c;break;
+    case 'xsave':{const amt=+X.amt;if(!(amt>0))return toast('กรุณาใส่จำนวนเงิน');S.exp.push({id:uid(),type:X.type,cat:X.cat,amt,date:X.date||todayStr(),note:X.note.trim()});X.open=false;break}
+    case 'xdel':{const eid=up(el,'[data-eid]').dataset.eid;S.exp=S.exp.filter(x=>x.id!==eid);break}
+  }
+  render();
 });
-}
-if (Array.isArray(task.subtasks)) {
-task.subtasks.forEach(function (sub) {
-sub.done = doneItems.has(sub.id);
-if (Array.isArray(sub.items)) {
-sub.items.forEach(function (itm) {
-itm.done = doneItems.has(itm.id);
+
+// บันทึกค่าที่พิมพ์แบบ Real-time
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.x){X[t.dataset.x]=t.value;return}
+  const f=t.dataset.f;
+  if(!f) return;
+  const card=up(t,'[data-id]');
+  if(!card) return;
+  const [col,key]=f.split('.');
+  let obj;
+  if(col==='ex') obj=S.workouts.find(w=>w.id===card.dataset.id).ex.find(x=>x.id===up(t,'[data-ex]').dataset.ex);
+  else if(col==='tasks') obj=S.projects.find(p=>p.id===card.dataset.id).tasks.find(x=>x.id===up(t,'[data-tid]').dataset.tid);
+  else obj=S[col].find(x=>x.id===card.dataset.id);
+  if(!obj) return;
+  obj[key]=t.type==='number'?+t.value:t.value;
+  if(col==='ex'&&key==='sets') obj.done=Math.min(obj.done,obj.sets);
+  save();
 });
-}
+
+document.addEventListener('change',e=>{
+  const f=e.target.dataset.f;
+  if(f&&['ex.sets','projects.due','shop.price','shop.qty'].includes(f)) render();
 });
-}
-});
-}
-// คำนวณความคืบหน้า X/Y ของรายการย่อยหรือท่าออกกำลังกายในงาน
-function getTaskChildProgress(task) {
-const todayStr = dateToStr(new Date());
-const dayRec = state.history[todayStr] || { doneItemIds: [] };
-const doneSet = new Set(dayRec.doneItemIds || []);
-if (task.category === 'fitness' && Array.isArray(task.exercises) && task.exercises.length > 0) {
-const total = task.exercises.length;
-const done = task.exercises.filter(function (ex) { return doneSet.has(ex.id); }).length;
-return { done: done, total: total };
-}
-if (Array.isArray(task.subtasks) && task.subtasks.length > 0) {
-let total = 0;
-let done = 0;
-task.subtasks.forEach(function (sub) {
-if (Array.isArray(sub.items) && sub.items.length > 0) {
-sub.items.forEach(function (itm) {
-total += 1;
-if (doneSet.has(itm.id)) done += 1;
-});
-} else {
-total += 1;
-if (doneSet.has(sub.id)) done += 1;
-}
-});
-return { done: done, total: total };
-}
-return { done: 0, total: 0 };
-}
-// ตรวจสอบว่าวันที่ระบุทำสำเร็จครบตามเกณฑ์ 80% ของงานที่ต้องทำหรือไม่
-function isDayCompleted(dateStr) {
-const due = tasksDueOn(parseDateStr(dateStr));
-const rec = state.history[dateStr];
-const doneIds = (rec && Array.isArray(rec.doneTaskIds)) ? rec.doneTaskIds : [];
-if (due.length === 0) {
-return doneIds.length > 0;
-}
-const doneCount = due.filter(function (t) { return doneIds.includes(t.id); }).length;
-return (doneCount / due.length) >= 0.8;
-}
-// คำนวณสตรีคทั้งแบบรายบุคคล (Global + Shields) และรายรายการ (Per-task)
-function computeStreaks() {
-const today = new Date();
-const todayStr = dateToStr(today);
-const player = state.player;
-// 1. ตรวจสอบสตรีครวมและโล่ป้องกันเมื่อเปิดแอปหรือข้ามวัน
-if (player.lastActiveDate) {
-const gap = diffDays(player.lastActiveDate, todayStr);
-if (gap === 1) {
-// เมื่อวานเป็นวันที่ใช้งานล่าสุด: หากทำครบเกณฑ์ 80% สตรีคจะคงอยู่พร้อมเพิ่มวันนี้
-if (!isDayCompleted(player.lastActiveDate) && player.streakAwardedDate !== player.lastActiveDate) {
-if (player.shields >= 1) {
-player.shields -= 1;
-} else {
-player.globalStreak = 0;
-}
-}
-} else if (gap >= 2) {
-// คำนวณจำนวนวันที่พลาดระหว่างวันใช้งานล่าสุดจนถึงเมื่อวาน
-const missedDays = (isDayCompleted(player.lastActiveDate) || player.streakAwardedDate === player.lastActiveDate)
-? (gap - 1)
-: gap;
-if (player.shields >= missedDays) {
-player.shields -= missedDays;
-} else {
-player.globalStreak = 0;
-}
-}
-}
-player.lastActiveDate = todayStr;
-// 2. ตรวจสอบสตรีคของแต่ละงาน: หากมีวันที่กำหนดไว้ก่อนหน้านี้แล้วไม่ได้ทำ ให้รีเซ็ตเป็น 0
-state.tasks.forEach(function (task) {
-if (task.type === 'once') return;
-if (!task.streak || task.streak <= 0) return;
-const startCheckStr = task.lastDoneDate || todayStr;
-const gapFromLastDone = diffDays(startCheckStr, todayStr);
-if (gapFromLastDone <= 1) {
-// กรณีเมื่อวานต้องทำแต่ไม่ได้ทำ
-if (gapFromLastDone === 1) {
-const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
-if (isTaskScheduledOnDate(task, yesterday)) {
-const yStr = dateToStr(yesterday);
-const yDone = state.history[yStr] && Array.isArray(state.history[yStr].doneTaskIds) && state.history[yStr].doneTaskIds.includes(task.id);
-if (!yDone) {
-task.streak = 0;
-}
-}
-}
-return;
-}
-// ตรวจสอบย้อนหลังตั้งแต่วันถัดจาก lastDoneDate จนถึงเมื่อวาน (จำกัดสูงสุด 365 วัน)
-const maxLookback = Math.min(gapFromLastDone - 1, 365);
-for (let offset = 1; offset <= maxLookback; offset++) {
-const checkDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
-if (isTaskScheduledOnDate(task, checkDate)) {
-const cStr = dateToStr(checkDate);
-const cDone = state.history[cStr] && Array.isArray(state.history[cStr].doneTaskIds) && state.history[cStr].doneTaskIds.includes(task.id);
-if (!cDone) {
-task.streak = 0;
-break;
-}
-}
-}
-});
-syncTodayChildrenState();
-save();
-}
-// ประเมินการเพิ่มหรือลดสตรีครวมของวันนี้เมื่อผู้ใช้ติ๊กงาน
-function evaluateTodayGlobalStreak() {
-const todayStr = dateToStr(new Date());
-const player = state.player;
-const completedToday = isDayCompleted(todayStr);
-if (completedToday && player.streakAwardedDate !== todayStr) {
-player.globalStreak = (player.globalStreak || 0) + 1;
-player.bestGlobalStreak = Math.max(player.bestGlobalStreak || 0, player.globalStreak);
-player.streakAwardedDate = todayStr;
-player.lastActiveDate = todayStr;
-if (player.globalStreak > 0 && player.globalStreak % 7 === 0) {
-player.shields = (player.shields || 0) + 1;
-showSnackbar('ต่อเนื่องครบ ' + player.globalStreak + ' วัน ได้รับโล่ป้องกันเพิ่ม 1 ชิ้น');
-}
-} else if (!completedToday && player.streakAwardedDate === todayStr) {
-if (player.globalStreak > 0 && player.globalStreak % 7 === 0) {
-player.shields = Math.max(0, (player.shields || 0) - 1);
-}
-player.globalStreak = Math.max(0, (player.globalStreak || 1) - 1);
-player.streakAwardedDate = null;
-}
-}
-// อัปเดตสถานะเสร็จสมบูรณ์ของงานหลัก (และปรับสตรีครายงาน + รายการลูก)
-function setTaskCompletionToday(task, makeDone, syncChildren) {
-const todayStr = dateToStr(new Date());
-const dayRec = ensureHistoryDay(todayStr);
-const doneTaskSet = new Set(dayRec.doneTaskIds);
-const doneItemSet = new Set(dayRec.doneItemIds);
-const wasDone = doneTaskSet.has(task.id);
-if (makeDone) {
-doneTaskSet.add(task.id);
-if (task.type === 'once') {
-task.completedAt = new Date().toISOString();
-}
-if (!wasDone) {
-if (task.lastDoneDate !== todayStr) {
-task.streak = (task.streak || 0) + 1;
-task.bestStreak = Math.max(task.bestStreak || 0, task.streak);
-task.lastDoneDate = todayStr;
-}
-}
-if (syncChildren) {
-if (Array.isArray(task.exercises)) {
-task.exercises.forEach(function (ex) {
-ex.done = true;
-doneItemSet.add(ex.id);
-});
-}
-if (Array.isArray(task.subtasks)) {
-task.subtasks.forEach(function (sub) {
-sub.done = true;
-doneItemSet.add(sub.id);
-if (Array.isArray(sub.items)) {
-sub.items.forEach(function (itm) {
-itm.done = true;
-doneItemSet.add(itm.id);
-});
-}
-});
-}
-}
-} else {
-doneTaskSet.delete(task.id);
-if (task.type === 'once') {
-task.completedAt = null;
-}
-if (wasDone && task.lastDoneDate === todayStr) {
-task.streak = Math.max(0, (task.streak || 1) - 1);
-// ค้นหาวันที่ทำสำเร็จล่าสุดก่อนหน้านี้
-const prevDates = Object.keys(state.history)
-.filter(function (d) {
-return d < todayStr && Array.isArray(state.history[d].doneTaskIds) && state.history[d].doneTaskIds.includes(task.id);
-})
-.sort();
-task.lastDoneDate = prevDates.length > 0 ? prevDates[prevDates.length - 1] : null;
-}
-// เมื่อยกเลิกงานหลัก ให้ยกเลิกการติ๊กของรายการย่อยทั้งหมดด้วย
-if (Array.isArray(task.exercises)) {
-task.exercises.forEach(function (ex) {
-ex.done = false;
-doneItemSet.delete(ex.id);
-});
-}
-if (Array.isArray(task.subtasks)) {
-task.subtasks.forEach(function (sub) {
-sub.done = false;
-doneItemSet.delete(sub.id);
-if (Array.isArray(sub.items)) {
-sub.items.forEach(function (itm) {
-itm.done = false;
-doneItemSet.delete(itm.id);
-});
-}
-});
-}
-}
-dayRec.doneTaskIds = Array.from(doneTaskSet);
-dayRec.doneItemIds = Array.from(doneItemSet);
-evaluateTodayGlobalStreak();
-}
-// สลับสถานะงานหลัก
-function toggleTask(taskId) {
-const task = state.tasks.find(function (t) { return t.id === taskId; });
-if (!task) return;
-const currentlyDone = isTaskDoneToday(taskId);
-setTaskCompletionToday(task, !currentlyDone, true);
-save();
-renderApp();
-showSnackbar(!currentlyDone ? 'ทำรายการสำเร็จแล้ว' : 'ยกเลิกสถานะสำเร็จแล้ว');
-}
-// ตรวจสอบว่าลูกทั้งหมดของงานถูกติ๊กแล้วหรือไม่ เพื่ออัปเดตงานหลักอัตโนมัติ
-function reconcileParentFromChildren(task) {
-const prog = getTaskChildProgress(task);
-if (prog.total === 0) return;
-const allDone = prog.done === prog.total;
-const currentlyDone = isTaskDoneToday(task.id);
-if (allDone && !currentlyDone) {
-setTaskCompletionToday(task, true, false);
-showSnackbar('ทำรายการย่อยครบทั้งหมดแล้ว');
-} else if (!allDone && currentlyDone) {
-setTaskCompletionToday(task, false, false);
-}
-}
-// สลับสถานะท่าออกกำลังกาย
-function toggleExercise(taskId, exerciseId) {
-const task = state.tasks.find(function (t) { return t.id === taskId; });
-if (!task || !Array.isArray(task.exercises)) return;
-const ex = task.exercises.find(function (e) { return e.id === exerciseId; });
-if (!ex) return;
-const todayStr = dateToStr(new Date());
-const dayRec = ensureHistoryDay(todayStr);
-const doneItemSet = new Set(dayRec.doneItemIds);
-const nextDone = !doneItemSet.has(ex.id);
-ex.done = nextDone;
-if (nextDone) {
-doneItemSet.add(ex.id);
-} else {
-doneItemSet.delete(ex.id);
-}
-dayRec.doneItemIds = Array.from(doneItemSet);
-reconcileParentFromChildren(task);
-save();
-renderApp();
-}
-// สลับสถานะงานย่อย (Subtask / Shopping Item / Skill Drill)
-function toggleSubtask(taskId, subtaskId) {
-const task = state.tasks.find(function (t) { return t.id === taskId; });
-if (!task || !Array.isArray(task.subtasks)) return;
-const sub = task.subtasks.find(function (s) { return s.id === subtaskId; });
-if (!sub) return;
-const todayStr = dateToStr(new Date());
-const dayRec = ensureHistoryDay(todayStr);
-const doneItemSet = new Set(dayRec.doneItemIds);
-const nextDone = !doneItemSet.has(sub.id);
-sub.done = nextDone;
-if (nextDone) {
-doneItemSet.add(sub.id);
-} else {
-doneItemSet.delete(sub.id);
-}
-if (Array.isArray(sub.items)) {
-sub.items.forEach(function (itm) {
-itm.done = nextDone;
-if (nextDone) {
-doneItemSet.add(itm.id);
-} else {
-doneItemSet.delete(itm.id);
-}
-});
-}
-dayRec.doneItemIds = Array.from(doneItemSet);
-reconcileParentFromChildren(task);
-save();
-renderApp();
-}
-// สลับสถานะรายการย่อยที่ซ้อนอยู่ภายในงานย่อย
-function toggleItem(taskId, subtaskId, itemId) {
-const task = state.tasks.find(function (t) { return t.id === taskId; });
-if (!task || !Array.isArray(task.subtasks)) return;
-const sub = task.subtasks.find(function (s) { return s.id === subtaskId; });
-if (!sub || !Array.isArray(sub.items)) return;
-const itm = sub.items.find(function (i) { return i.id === itemId; });
-if (!itm) return;
-const todayStr = dateToStr(new Date());
-const dayRec = ensureHistoryDay(todayStr);
-const doneItemSet = new Set(dayRec.doneItemIds);
-const nextDone = !doneItemSet.has(itm.id);
-itm.done = nextDone;
-if (nextDone) {
-doneItemSet.add(itm.id);
-} else {
-doneItemSet.delete(itm.id);
-}
-// ตรวจสอบว่าทุกรายการย่อยในงานย่อยนี้เสร็จครบหรือไม่
-const allSubItemsDone = sub.items.length > 0 && sub.items.every(function (i) { return doneItemSet.has(i.id); });
-sub.done = allSubItemsDone;
-if (allSubItemsDone) {
-doneItemSet.add(sub.id);
-} else {
-doneItemSet.delete(sub.id);
-}
-dayRec.doneItemIds = Array.from(doneItemSet);
-reconcileParentFromChildren(task);
-save();
-renderApp();
-}
-// สร้างเนื้อหาไฟล์ปฏิทินมาตรฐาน RFC 5545 (.ics)
-function escapeICSText(str) {
-return String(str || '')
-.replace(/\/g, '\\')
-.replace(/;/g, '\;')
-.replace(/,/g, '\,')
-.replace(/\r?\n/g, '\n');
-}
-function formatICSDateUTC(date) {
-const d = date instanceof Date ? date : new Date();
-return (
-d.getUTCFullYear() +
-String(d.getUTCMonth() + 1).padStart(2, '0') +
-String(d.getUTCDate()).padStart(2, '0') +
-'T' +
-String(d.getUTCHours()).padStart(2, '0') +
-String(d.getUTCMinutes()).padStart(2, '0') +
-String(d.getUTCSeconds()).padStart(2, '0') +
-'Z'
-);
-}
-function buildTaskVEvent(task) {
-const now = new Date();
-const baseDateStr = (task.schedule && task.schedule.freq === 'once' && task.schedule.onceDate)
-? task.schedule.onceDate
-: dateToStr(now);
-const dateCompact = baseDateStr.replace(/-/g, '');
-const timeParts = (task.reminderTime || '09:00').split(':').map(Number);
-const hh = Number.isFinite(timeParts[0]) ? timeParts[0] : 9;
-const mm = Number.isFinite(timeParts[1]) ? timeParts[1] : 0;
-const startMinTotal = hh * 60 + mm;
-const endMinTotal = Math.min(startMinTotal + 30, 23 * 60 + 59);
-const endH = Math.floor(endMinTotal / 60);
-const endM = endMinTotal % 60;
-const dtStart = dateCompact + 'T' + String(hh).padStart(2, '0') + String(mm).padStart(2, '0') + '00';
-const dtEnd = dateCompact + 'T' + String(endH).padStart(2, '0') + String(endM).padStart(2, '0') + '00';
-const icsDays = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
-let rrule = '';
-const sch = task.schedule || { freq: 'once' };
-if (sch.freq === 'daily') {
-rrule = 'RRULE:FREQ=DAILY';
-} else if (sch.freq === 'weekly') {
-const days = (Array.isArray(sch.days) && sch.days.length > 0 ? sch.days : [now.getDay()])
-.map(function (idx) { return icsDays[idx] || 'MO'; });
-rrule = 'RRULE:FREQ=WEEKLY;BYDAY=' + days.join(',');
-} else if (sch.freq === 'monthly') {
-const dates = Array.isArray(sch.dates) && sch.dates.length > 0 ? sch.dates : [now.getDate()];
-rrule = 'RRULE:FREQ=MONTHLY;BYMONTHDAY=' + dates.join(',');
-} else if (sch.freq === 'yearly') {
-const md = sch.monthDate || { month: now.getMonth() + 1, day: now.getDate() };
-rrule = 'RRULE:FREQ=YEARLY;BYMONTH=' + md.month + ';BYMONTHDAY=' + md.day;
-}
-const descLines = [];
-if (task.notes) descLines.push(task.notes);
-descLines.push('หมวดหมู่: ' + getCategoryName(task.category));
-if (Array.isArray(task.exercises) && task.exercises.length > 0) {
-task.exercises.forEach(function (ex) {
-descLines.push('- ' + ex.name + ' (' + ex.sets + ' เซ็ต x ' + ex.reps + ' ครั้ง)');
-});
-}
-if (Array.isArray(task.subtasks) && task.subtasks.length > 0) {
-task.subtasks.forEach(function (sub) {
-descLines.push('- ' + sub.title);
-});
-}
-const lines = [
-'BEGIN:VEVENT',
-'UID:' + task.id + '@personal-todo-habit.local',
-'DTSTAMP:' + formatICSDateUTC(now),
-'DTSTART:' + dtStart,
-'DTEND:' + dtEnd
-];
-if (rrule) {
-lines.push(rrule);
-}
-lines.push('SUMMARY:' + escapeICSText(task.title));
-lines.push('DESCRIPTION:' + escapeICSText(descLines.join('\n')));
-lines.push('BEGIN:VALARM');
-lines.push('TRIGGER:-PT0M');
-lines.push('ACTION:DISPLAY');
-lines.push('DESCRIPTION:' + escapeICSText(task.title));
-lines.push('END:VALARM');
-lines.push('END:VEVENT');
-return lines.join('\r\n');
-}
-function generateICS(taskOrTasks) {
-const list = Array.isArray(taskOrTasks) ? taskOrTasks : (taskOrTasks ? [taskOrTasks] : []);
-const events = list.map(buildTaskVEvent).join('\r\n');
-const calendar = [
-'BEGIN:VCALENDAR',
-'VERSION:2.0',
-'PRODID:-//Personal Todo Habit Tracker//TH//EN',
-'CALSCALE:GREGORIAN',
-'METHOD:PUBLISH',
-events,
-'END:VCALENDAR'
-].filter(Boolean).join('\r\n');
-return calendar;
-}
-function downloadICS(icsContent, filename) {
-const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-const url = URL.createObjectURL(blob);
-const a = document.createElement('a');
-a.href = url;
-a.download = filename || 'reminder.ics';
-document.body.appendChild(a);
-a.click();
-document.body.removeChild(a);
-setTimeout(function () {
-URL.revokeObjectURL(url);
-}, 1000);
-}
-// ตรวจสอบการแจ้งเตือนทุก 30 วินาที
-function checkRemindersTick() {
-const now = new Date();
-const todayStr = dateToStr(now);
-// ตรวจสอบการเปลี่ยนวันอัตโนมัติหากเปิดหน้าจอข้ามคืน
-if (ui.currentDateStr !== todayStr) {
-ui.currentDateStr = todayStr;
-computeStreaks();
-renderApp();
-}
-if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {
-return;
-}
-const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-const dueToday = tasksDueOn(now);
-dueToday.forEach(function (task) {
-if (task.reminderEnabled && task.reminderTime === hhmm && !isTaskDoneToday(task.id)) {
-const key = todayStr + '' + task.id + '' + hhmm;
-if (!firedNotifications.has(key)) {
-firedNotifications.add(key);
-try {
-new Notification('แจ้งเตือนรายการ: ' + task.title, {
-body: task.notes || ('หมวดหมู่: ' + getCategoryName(task.category))
-});
-} catch (e) {
-// ข้ามหากเบราว์เซอร์จำกัดการสร้าง Notification
-}
-}
-}
-});
-if (state.settings.dailyReminderTime && state.settings.dailyReminderTime === hhmm) {
-const dailyKey = todayStr + 'daily_summary' + hhmm;
-if (!firedNotifications.has(dailyKey)) {
-firedNotifications.add(dailyKey);
-const remaining = dueToday.filter(function (t) { return !isTaskDoneToday(t.id); }).length;
-try {
-new Notification('สรุปรายการประจำวัน', {
-body: remaining > 0
-? 'คุณยังมีรายการค้างอยู่อีก ' + remaining + ' รายการสำหรับวันนี้'
-: 'ยอดเยี่ยมมาก คุณทำรายการของวันนี้ครบทั้งหมดแล้ว'
-});
-} catch (e) {
-// ข้ามหากเบราว์เซอร์จำกัดการสร้าง Notification
-}
-}
-}
-}
-// ฟังก์ชันเรนเดอร์ส่วนหัวและแถบนำทาง
-function renderHeader() {
-const now = new Date();
-return (
-'<div class="header-date-block">' +
-'<div class="header-title">วันนี้</div>' +
-'<div class="header-subtitle">' + escapeHtml(formatThaiDate(now)) + '</div>' +
-'</div>' +
-'<div class="header-badges">' +
-'<div class="stat-pill streak" title="สตรีคต่อเนื่อง">' +
-iconSvg('flame') +
-'<span>' + state.player.globalStreak + ' วัน</span>' +
-'</div>' +
-'<div class="stat-pill shield" title="โล่ป้องกันสตรีค">' +
-iconSvg('shield') +
-'<span>' + state.player.shields + '</span>' +
-'</div>' +
-'</div>'
-);
-}
-function renderBottomNav() {
-const tabs = [
-{ id: 'today', label: 'วันนี้', icon: 'home' },
-{ id: 'goals', label: 'เป้าหมาย', icon: 'target' },
-{ id: 'stats', label: 'สถิติ', icon: 'chart' },
-{ id: 'templates', label: 'เทมเพลต', icon: 'layers' },
-{ id: 'settings', label: 'ตั้งค่า', icon: 'gear' }
-];
-return tabs.map(function (tab) {
-const active = ui.activeTab === tab.id ? ' active' : '';
-return (
-'<button type="button" class="nav-item' + active + '" data-action="switch-tab" data-tab="' + tab.id + '">' +
-iconSvg(tab.icon) +
-'<span>' + tab.label + '</span>' +
-'</button>'
-);
-}).join('');
-}
-// เรนเดอร์การ์ดงานแต่ละรายการในหน้า Today
-function renderTaskCard(task, isDone) {
-const expanded = Boolean(ui.expandedTaskIds[task.id]);
-const prog = getTaskChildProgress(task);
-const catName = getCategoryName(task.category);
-const prioLabel = PRIORITY_LABELS[task.priority] || 'กลาง';
-let childrenHtml = '';
-if (expanded) {
-let innerItemsHtml = '';
-if (task.category === 'fitness' && Array.isArray(task.exercises) && task.exercises.length > 0) {
-innerItemsHtml = '<div class="child-list">' + task.exercises.map(function (ex) {
-return (
-'<div class="child-card">' +
-'<div class="child-row">' +
-'<button type="button" class="check-btn check-btn-sm' + (ex.done ? ' checked' : '') + '" data-action="toggle-exercise" data-task-id="' + task.id + '" data-ex-id="' + ex.id + '" aria-label="สลับสถานะท่าออกกำลังกาย">' +
-(ex.done ? iconSvg('check') : '') +
-'</button>' +
-'<div class="child-info">' +
-'<div class="child-title' + (ex.done ? ' done' : '') + '">' + escapeHtml(ex.name) + '</div>' +
-'<div class="child-specs">' +
-'<span class="spec-chip">' + ex.sets + ' เซ็ต</span>' +
-'<span class="spec-chip">' + ex.reps + ' ครั้ง</span>' +
-(Number(ex.weight) > 0 ? '<span class="spec-chip">' + ex.weight + ' กก.</span>' : '') +
-'<span class="spec-chip">พัก ' + ex.restSec + ' วินาที</span>' +
-'</div>' +
-(ex.notes ? '<div style="font-size:11px;color:var(--muted);margin-top:4px;">' + escapeHtml(ex.notes) + '</div>' : '') +
-'</div>' +
-'</div>' +
-'</div>'
-);
-}).join('') + '</div>';
-} else if (Array.isArray(task.subtasks) && task.subtasks.length > 0) {
-innerItemsHtml = '<div class="child-list">' + task.subtasks.map(function (sub) {
-let metaSpecs = '';
-if (task.category === 'shopping' && sub.meta && typeof sub.meta === 'object') {
-const chips = [];
-if (sub.meta.qty) chips.push('จำนวน ' + escapeHtml(sub.meta.qty) + (sub.meta.unit ? ' ' + escapeHtml(sub.meta.unit) : ''));
-if (sub.meta.price) chips.push(escapeHtml(sub.meta.price) + ' บาท');
-if (chips.length > 0) {
-metaSpecs = '<div class="child-specs">' + chips.map(function (c) { return '<span class="spec-chip">' + c + '</span>'; }).join('') + '</div>';
-}
-} else if (task.category === 'skills' && sub.meta && typeof sub.meta === 'object') {
-const chips = [];
-if (sub.meta.duration) chips.push(escapeHtml(sub.meta.duration) + ' นาที');
-if (sub.meta.focus) chips.push('โฟกัส: ' + escapeHtml(sub.meta.focus));
-if (chips.length > 0) {
-metaSpecs = '<div class="child-specs">' + chips.map(function (c) { return '<span class="spec-chip">' + c + '</span>'; }).join('') + '</div>';
-}
-}
-let nestedHtml = '';
-if (Array.isArray(sub.items) && sub.items.length > 0) {
-nestedHtml = '<div class="nested-items">' + sub.items.map(function (itm) {
-return (
-'<div class="nested-item-row">' +
-'<button type="button" class="check-btn check-btn-sm' + (itm.done ? ' checked' : '') + '" data-action="toggle-item" data-task-id="' + task.id + '" data-sub-id="' + sub.id + '" data-item-id="' + itm.id + '" aria-label="สลับสถานะรายการย่อย">' +
-(itm.done ? iconSvg('check') : '') +
-'</button>' +
-'<span class="child-title' + (itm.done ? ' done' : '') + '" style="font-weight:500;">' + escapeHtml(itm.label) + '</span>' +
-(itm.meta ? '<span class="spec-chip">' + escapeHtml(itm.meta) + '</span>' : '') +
-'</div>'
-);
-}).join('') + '</div>';
-}
-return (
-'<div class="child-card">' +
-'<div class="child-row">' +
-'<button type="button" class="check-btn check-btn-sm' + (sub.done ? ' checked' : '') + '" data-action="toggle-subtask" data-task-id="' + task.id + '" data-sub-id="' + sub.id + '" aria-label="สลับสถานะงานย่อย">' +
-(sub.done ? iconSvg('check') : '') +
-'</button>' +
-'<div class="child-info">' +
-'<div class="child-title' + (sub.done ? ' done' : '') + '">' + escapeHtml(sub.title) + '</div>' +
-metaSpecs +
-'</div>' +
-'</div>' +
-nestedHtml +
-'</div>'
-);
-}).join('') + '</div>';
-}
-childrenHtml =
-'<div class="task-expanded">' +
-(task.notes ? '<div class="task-notes">' + escapeHtml(task.notes) + '</div>' : '') +
-innerItemsHtml +
-'<div class="task-actions-row">' +
-'<button type="button" class="btn btn-sm" data-action="open-edit-task" data-task-id="' + task.id + '">' + iconSvg('edit') + '<span>แก้ไข</span></button>' +
-'<button type="button" class="btn btn-sm" data-action="export-task-ics" data-task-id="' + task.id + '">' + iconSvg('calendar') + '<span>ส่งออก .ics</span></button>' +
-'<button type="button" class="btn btn-sm btn-danger" data-action="delete-task" data-task-id="' + task.id + '">' + iconSvg('trash') + '<span>ลบ</span></button>' +
-'</div>' +
-'</div>';
-}
-return (
-'<article class="task-card priority-' + escapeHtml(task.priority || 'med') + (isDone ? ' is-done' : '') + '">' +
-'<div class="task-main-row" data-action="toggle-expand-task" data-task-id="' + task.id + '">' +
-'<button type="button" class="check-btn' + (isDone ? ' checked' : '') + '" data-action="toggle-task" data-task-id="' + task.id + '" aria-label="ทำเครื่องหมายว่าเสร็จ">' +
-(isDone ? iconSvg('check') : '') +
-'</button>' +
-'<div class="task-body">' +
-'<div class="task-meta-top">' +
-'<span class="badge badge-cat">' + escapeHtml(catName) + '</span>' +
-'<span class="badge badge-prio-' + escapeHtml(task.priority || 'med') + '">สำคัญ' + prioLabel + '</span>' +
-(prog.total > 0 ? '<span class="badge">' + prog.done + '/' + prog.total + '</span>' : '') +
-'</div>' +
-'<div class="task-title">' + escapeHtml(task.title) + '</div>' +
-'<div class="task-meta-bottom">' +
-'<span class="meta-item' + (task.streak > 0 ? ' streak-active' : '') + '">' +
-iconSvg('flame') +
-'<span>ต่อเนื่อง ' + (task.streak || 0) + ' วัน</span>' +
-'</span>' +
-(task.reminderEnabled && task.reminderTime
-? '<span class="meta-item">' + iconSvg('clock') + '<span>' + escapeHtml(task.reminderTime) + '</span></span>'
-: '') +
-'</div>' +
-'</div>' +
-'<div class="expand-chevron' + (expanded ? ' open' : '') + '">' +
-iconSvg('chevronDown') +
-'</div>' +
-'</div>' +
-childrenHtml +
-'</article>'
-);
-}
-// 1. เรนเดอร์หน้าหลัก (Today)
-function renderToday() {
-const today = new Date();
-const dueTasks = tasksDueOn(today);
-const prioRank = { high: 0, med: 1, low: 2 };
-const pendingTasks = [];
-const completedTasks = [];
-dueTasks.forEach(function (t) {
-if (isTaskDoneToday(t.id)) {
-completedTasks.push(t);
-} else {
-pendingTasks.push(t);
-}
-});
-pendingTasks.sort(function (a, b) {
-return (prioRank[a.priority] ?? 1) - (prioRank[b.priority] ?? 1);
-});
-const totalDue = dueTasks.length;
-const doneCount = completedTasks.length;
-const pct = totalDue > 0 ? Math.round((doneCount / totalDue) * 100) : 0;
-const reachedGoal = totalDue > 0 && (doneCount / totalDue) >= 0.8;
-let bodyHtml = '';
-if (totalDue === 0) {
-bodyHtml =
-'<div class="empty-state">' +
-'<div class="empty-state-icon">' + iconSvg('calendar') + '</div>' +
-'<div class="empty-state-title">ไม่มีรายการที่กำหนดไว้สำหรับวันนี้</div>' +
-'<div class="empty-state-desc">กดปุ่มเพิ่มรายการด้านบนเพื่อสร้างงานหรือนิสัยใหม่</div>' +
-'</div>';
-} else {
-bodyHtml = '<div class="task-list">' + pendingTasks.map(function (t) {
-return renderTaskCard(t, false);
-}).join('') + '</div>';
-if (completedTasks.length > 0) {
-bodyHtml +=
-'<div class="completed-section">' +
-'<button type="button" class="completed-header" data-action="toggle-completed-collapse">' +
-'<span>เสร็จสิ้นแล้ว (' + completedTasks.length + ')</span>' +
-'<span class="expand-chevron' + (!ui.completedCollapsed ? ' open' : '') + '">' + iconSvg('chevronDown') + '</span>' +
-'</button>' +
-(!ui.completedCollapsed
-? '<div class="task-list">' + completedTasks.map(function (t) { return renderTaskCard(t, true); }).join('') + '</div>'
-: '') +
-'</div>';
-}
-}
-return (
-'<section>' +
-'<div class="section-bar">' +
-'<div>' +
-'<h1 class="section-heading">รายการวันนี้</h1>' +
-'<div class="section-sub">ทำสำเร็จอย่างน้อย 80% เพื่อรักษาสตรีคประจำวัน</div>' +
-'</div>' +
-'<button type="button" class="btn btn-primary" data-action="open-add-task">' +
-iconSvg('plus') +
-'<span>เพิ่มรายการ</span>' +
-'</button>' +
-'</div>' +
-'<div class="daily-progress-card">' +
-'<div class="progress-row">' +
-'<span>ความคืบหน้าวันนี้: <strong>' + doneCount + '/' + totalDue + '</strong> (' + pct + '%)</span>' +
-'<span style="color:' + (reachedGoal ? 'var(--success)' : 'var(--muted)') + ';font-weight:600;">' +
-(reachedGoal ? 'ผ่านเกณฑ์สตรีคแล้ว' : 'เป้าหมาย 80%') +
-'</span>' +
-'</div>' +
-'<div class="progress-track">' +
-'<div class="progress-fill' + (reachedGoal ? ' complete' : '') + '" style="width:' + pct + '%;"></div>' +
-'</div>' +
-'</div>' +
-bodyHtml +
-'</section>'
-);
-}
-// 2. เรนเดอร์หน้าเป้าหมาย (Goals)
-function renderGoals() {
-const horizons = [
-{ id: 'month', label: 'เดือนนี้' },
-{ id: 'year', label: 'ปีนี้' },
-{ id: 'multiyear', label: 'ระยะยาว' }
-];
-const filteredGoals = state.goals.filter(function (g) {
-return g.horizon === ui.goalHorizon;
-});
-let listHtml = '';
-if (filteredGoals.length === 0) {
-listHtml =
-'<div class="empty-state">' +
-'<div class="empty-state-icon">' + iconSvg('target') + '</div>' +
-'<div class="empty-state-title">ยังไม่มีเป้าหมายในช่วงเวลานี้</div>' +
-'<div class="empty-state-desc">กำหนดเป้าหมายและหมุดหมายย่อยเพื่อติดตามความสำเร็จ</div>' +
-'</div>';
-} else {
-listHtml = filteredGoals.map(function (goal) {
-const ms = Array.isArray(goal.milestones) ? goal.milestones : [];
-const totalMs = ms.length;
-const doneMs = ms.filter(function (m) { return Boolean(m.done); }).length;
-const pct = totalMs > 0 ? Math.round((doneMs / totalMs) * 100) : 0;
-const milestonesHtml = ms.length > 0
-? '<div class="child-list" style="margin-top:10px;">' + ms.map(function (m) {
-return (
-'<div class="child-card" style="padding:8px 10px;">' +
-'<div class="child-row">' +
-'<button type="button" class="check-btn check-btn-sm' + (m.done ? ' checked' : '') + '" data-action="toggle-milestone" data-goal-id="' + goal.id + '" data-ms-id="' + m.id + '" aria-label="สลับสถานะหมุดหมาย">' +
-(m.done ? iconSvg('check') : '') +
-'</button>' +
-'<div class="child-info">' +
-'<div class="child-title' + (m.done ? ' done' : '') + '">' + escapeHtml(m.title) + '</div>' +
-(m.targetDate ? '<div style="font-size:11px;color:var(--muted);">กำหนด: ' + escapeHtml(formatShortThaiDate(m.targetDate)) + '</div>' : '') +
-'</div>' +
-'</div>' +
-'</div>'
-);
-}).join('') + '</div>'
-: '<div style="font-size:12px;color:var(--muted);margin-top:8px;">ยังไม่มีหมุดหมายย่อย</div>';
-return (
-'<article class="card">' +
-'<div class="card-header">' +
-'<div>' +
-'<div class="card-title">' + escapeHtml(goal.title) + '</div>' +
-'<div style="font-size:12px;color:var(--muted);margin-top:2px;">วันที่เป้าหมาย: ' + escapeHtml(formatShortThaiDate(goal.targetDate)) + '</div>' +
-'</div>' +
-'<span class="badge badge-cat">' + doneMs + '/' + totalMs + ' (' + pct + '%)</span>' +
-'</div>' +
-(goal.description ? '<div class="card-desc">' + escapeHtml(goal.description) + '</div>' : '') +
-'<div class="progress-track">' +
-'<div class="progress-fill' + (pct === 100 && totalMs > 0 ? ' complete' : '') + '" style="width:' + pct + '%;"></div>' +
-'</div>' +
-milestonesHtml +
-'<div class="task-actions-row" style="margin-top:10px;">' +
-'<button type="button" class="btn btn-sm" data-action="open-edit-goal" data-goal-id="' + goal.id + '">' + iconSvg('edit') + '<span>แก้ไข</span></button>' +
-'<button type="button" class="btn btn-sm btn-danger" data-action="delete-goal" data-goal-id="' + goal.id + '">' + iconSvg('trash') + '<span>จัดเก็บและลบ</span></button>' +
-'</div>' +
-'</article>'
-);
-}).join('');
-}
-return (
-'<section>' +
-'<div class="section-bar">' +
-'<div>' +
-'<h1 class="section-heading">เป้าหมาย</h1>' +
-'<div class="section-sub">วางแผนระยะสั้นและระยะยาวพร้อมหมุดหมาย</div>' +
-'</div>' +
-'<button type="button" class="btn btn-primary" data-action="open-add-goal">' +
-iconSvg('plus') +
-'<span>เพิ่มเป้าหมาย</span>' +
-'</button>' +
-'</div>' +
-'<div class="tab-bar">' +
-horizons.map(function (h) {
-return (
-'<button type="button" class="tab-btn' + (ui.goalHorizon === h.id ? ' active' : '') + '" data-action="switch-goal-horizon" data-horizon="' + h.id + '">' +
-h.label +
-'</button>'
-);
-}).join('') +
-'</div>' +
-listHtml +
-'</section>'
-);
-}
-// 3. เรนเดอร์หน้าสถิติ (Stats)
-function renderStats() {
-// คำนวณจำนวนงานที่ทำสำเร็จทั้งหมดจากประวัติ
-let totalCompleted = 0;
-const categoryDoneCounts = {};
-const taskMap = {};
-state.tasks.forEach(function (t) {
-taskMap[t.id] = t;
-});
-Object.keys(state.history).forEach(function (dStr) {
-const rec = state.history[dStr];
-if (rec && Array.isArray(rec.doneTaskIds)) {
-totalCompleted += rec.doneTaskIds.length;
-rec.doneTaskIds.forEach(function (tid) {
-const task = taskMap[tid];
-const catId = task ? task.category : 'personal';
-categoryDoneCounts[catId] = (categoryDoneCounts[catId] || 0) + 1;
-});
-}
-});
-// สร้างข้อมูลกราฟแท่ง 7 วันย้อนหลัง (รวมวันนี้)
-const today = new Date();
-const last7 = [];
-let maxBarVal = 1;
-for (let i = 6; i >= 0; i--) {
-const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
-const dStr = dateToStr(d);
-const count = (state.history[dStr] && Array.isArray(state.history[dStr].doneTaskIds))
-? state.history[dStr].doneTaskIds.length
-: 0;
-if (count > maxBarVal) maxBarVal = count;
-last7.push({
-dateStr: dStr,
-dayLabel: THAI_DAYS_SHORT[d.getDay()],
-dateNum: d.getDate(),
-count: count,
-isToday: i === 0
-});
-}
-const chartW = 340;
-const chartH = 140;
-const barAreaTop = 22;
-const barAreaBottom = 104;
-const barMaxH = barAreaBottom - barAreaTop;
-const colW = chartW / 7;
-const barW = 24;
-const barsSvg = last7.map(function (item, idx) {
-const barH = item.count > 0 ? Math.max(8, Math.round((item.count / maxBarVal) * barMaxH)) : 3;
-const x = Math.round(idx * colW + (colW - barW) / 2);
-const y = barAreaBottom - barH;
-const cx = Math.round(idx * colW + colW / 2);
-const fill = item.count > 0 ? (item.isToday ? '#10B981' : '#3B82F6') : '#334155';
-return (
-'<g>' +
-'<text x="' + cx + '" y="' + (y - 5) + '" text-anchor="middle" fill="#E2E8F0" font-size="11" font-weight="600">' + item.count + '</text>' +
-'<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + barH + '" rx="5" fill="' + fill + '"/>' +
-'<text x="' + cx + '" y="121" text-anchor="middle" fill="' + (item.isToday ? '#E2E8F0' : '#94A3B8') + '" font-size="11" font-weight="600">' + item.dayLabel + '</text>' +
-'<text x="' + cx + '" y="135" text-anchor="middle" fill="#94A3B8" font-size="10">' + item.dateNum + '</text>' +
-'</g>'
-);
-}).join('');
-// สถิติแยกตามหมวดหมู่
-const allCats = getAllCategories();
-const catRows = allCats.map(function (cat) {
-return {
-id: cat.id,
-name: cat.name,
-count: categoryDoneCounts[cat.id] || 0
-};
-});
-const maxCatCount = catRows.reduce(function (m, r) { return Math.max(m, r.count); }, 1);
-const catBarsHtml = catRows.map(function (row) {
-const pct = Math.round((row.count / maxCatCount) * 100);
-return (
-'<div style="margin-bottom:9px;">' +
-'<div class="progress-row" style="margin-bottom:4px;">' +
-'<span>' + escapeHtml(row.name) + '</span>' +
-'<strong>' + row.count + ' ครั้ง</strong>' +
-'</div>' +
-'<div class="progress-track">' +
-'<div class="progress-fill" style="width:' + pct + '%;"></div>' +
-'</div>' +
-'</div>'
-);
-}).join('');
-// 10 อันดับสตรีครายงานยาวนานที่สุด
-const topTasks = state.tasks
-.slice()
-.sort(function (a, b) {
-const bestDiff = (b.bestStreak || 0) - (a.bestStreak || 0);
-if (bestDiff !== 0) return bestDiff;
-return (b.streak || 0) - (a.streak || 0);
-})
-.slice(0, 10);
-const topTableHtml = topTasks.length === 0
-? '<div style="font-size:12px;color:var(--muted);">ยังไม่มีรายการงานสำหรับจัดอันดับ</div>'
-: '<table class="data-table">' +
-'<thead>' +
-'<tr>' +
-'<th>#</th>' +
-'<th>รายการ</th>' +
-'<th>หมวดหมู่</th>' +
-'<th>ปัจจุบัน</th>' +
-'<th>สูงสุด</th>' +
-'</tr>' +
-'</thead>' +
-'<tbody>' +
-topTasks.map(function (t, i) {
-return (
-'<tr>' +
-'<td>' + (i + 1) + '</td>' +
-'<td style="font-weight:600;color:var(--text);">' + escapeHtml(t.title) + '</td>' +
-'<td style="color:var(--muted);">' + escapeHtml(getCategoryName(t.category)) + '</td>' +
-'<td style="color:var(--warning);font-weight:600;">' + (t.streak || 0) + ' วัน</td>' +
-'<td style="font-weight:600;">' + (t.bestStreak || 0) + ' วัน</td>' +
-'</tr>'
-);
-}).join('') +
-'</tbody>' +
-'</table>';
-return (
-'<section>' +
-'<div class="section-bar">' +
-'<div>' +
-'<h1 class="section-heading">สถิติภาพรวม</h1>' +
-'<div class="section-sub">ติดตามความสม่ำเสมอและผลลัพธ์สะสม</div>' +
-'</div>' +
-'</div>' +
-'<div class="stats-grid">' +
-'<div class="stat-box">' +
-'<div class="stat-box-label">สตรีคปัจจุบัน</div>' +
-'<div class="stat-box-value" style="color:var(--warning);">' + state.player.globalStreak + '<span class="stat-box-unit">วัน</span></div>' +
-'</div>' +
-'<div class="stat-box">' +
-'<div class="stat-box-label">สตรีคสูงสุด</div>' +
-'<div class="stat-box-value">' + state.player.bestGlobalStreak + '<span class="stat-box-unit">วัน</span></div>' +
-'</div>' +
-'<div class="stat-box">' +
-'<div class="stat-box-label">โล่ป้องกันสตรีค</div>' +
-'<div class="stat-box-value" style="color:var(--accent);">' + state.player.shields + '<span class="stat-box-unit">ชิ้น</span></div>' +
-'</div>' +
-'<div class="stat-box">' +
-'<div class="stat-box-label">งานที่สำเร็จทั้งหมด</div>' +
-'<div class="stat-box-value" style="color:var(--success);">' + totalCompleted + '<span class="stat-box-unit">ครั้ง</span></div>' +
-'</div>' +
-'</div>' +
-'<div class="card">' +
-'<div class="card-title" style="margin-bottom:8px;">จำนวนงานที่ทำสำเร็จ 7 วันล่าสุด</div>' +
-'<svg width="24" height="24" viewBox="0 0 ' + chartW + ' ' + chartH + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:100%;height:auto;display:block;">' +
-'<line x1="8" y1="' + barAreaBottom + '" x2="' + (chartW - 8) + '" y2="' + barAreaBottom + '" stroke="#334155" stroke-width="1"/>' +
-barsSvg +
-'</svg>' +
-'</div>' +
-'<div class="card">' +
-'<div class="card-title" style="margin-bottom:10px;">ความสำเร็จแยกตามหมวดหมู่</div>' +
-catBarsHtml +
-'</div>' +
-'<div class="card">' +
-'<div class="card-title" style="margin-bottom:8px;">10 อันดับสตรีครายงานยาวนานที่สุด</div>' +
-topTableHtml +
-'</div>' +
-'</section>'
-);
-}
-// 4. เรนเดอร์หน้าเทมเพลตการออกกำลังกาย (Templates)
-function renderTemplates() {
-let listHtml = '';
-if (state.templates.length === 0) {
-listHtml =
-'<div class="empty-state">' +
-'<div class="empty-state-icon">' + iconSvg('layers') + '</div>' +
-'<div class="empty-state-title">ยังไม่มีเทมเพลตการออกกำลังกาย</div>' +
-'<div class="empty-state-desc">สร้างชุดท่าออกกำลังกายไว้ล่วงหน้าเพื่อนำไปใช้สร้างรายการได้ทันที</div>' +
-'</div>';
-} else {
-listHtml = state.templates.map(function (tpl) {
-const exList = Array.isArray(tpl.exercises) ? tpl.exercises : [];
-const typeLabel = TEMPLATE_TYPE_LABELS[tpl.type] || 'กำหนดเอง';
-return (
-'<article class="card">' +
-'<div class="card-header">' +
-'<div>' +
-'<div class="card-title">' + escapeHtml(tpl.name) + '</div>' +
-'<div style="margin-top:4px;display:flex;gap:6px;">' +
-'<span class="badge badge-cat">' + escapeHtml(typeLabel) + '</span>' +
-'<span class="badge">' + exList.length + ' ท่าฝึก</span>' +
-'</div>' +
-'</div>' +
-'</div>' +
-'<div class="child-list" style="margin-top:8px;">' +
-exList.map(function (ex) {
-return (
-'<div class="child-card" style="padding:7px 9px;">' +
-'<div class="child-title">' + escapeHtml(ex.name) + '</div>' +
-'<div class="child-specs">' +
-'<span class="spec-chip">' + ex.sets + ' เซ็ต</span>' +
-'<span class="spec-chip">' + ex.reps + ' ครั้ง</span>' +
-(Number(ex.weight) > 0 ? '<span class="spec-chip">' + ex.weight + ' กก.</span>' : '') +
-'<span class="spec-chip">พัก ' + ex.restSec + ' วินาที</span>' +
-'</div>' +
-'</div>'
-);
-}).join('') +
-'</div>' +
-'<div class="task-actions-row">' +
-'<button type="button" class="btn btn-sm btn-primary" data-action="use-template" data-tpl-id="' + tpl.id + '">' + iconSvg('play') + '<span>ใช้เทมเพลต</span></button>' +
-'<button type="button" class="btn btn-sm" data-action="open-edit-template" data-tpl-id="' + tpl.id + '">' + iconSvg('edit') + '<span>แก้ไข</span></button>' +
-'<button type="button" class="btn btn-sm btn-danger" data-action="delete-template" data-tpl-id="' + tpl.id + '">' + iconSvg('trash') + '<span>ลบ</span></button>' +
-'</div>' +
-'</article>'
-);
-}).join('');
-}
-return (
-'<section>' +
-'<div class="section-bar">' +
-'<div>' +
-'<h1 class="section-heading">เทมเพลตฝึกซ้อม</h1>' +
-'<div class="section-sub">จัดการชุดท่าออกกำลังกายสำเร็จรูป</div>' +
-'</div>' +
-'<button type="button" class="btn btn-primary" data-action="open-add-template">' +
-iconSvg('plus') +
-'<span>สร้างเทมเพลต</span>' +
-'</button>' +
-'</div>' +
-listHtml +
-'</section>'
-);
-}
-// 5. เรนเดอร์หน้าตั้งค่า (Settings)
-function renderSettings() {
-const customCats = state.player.customCategories || [];
-let permStatus = 'ไม่รองรับในเบราว์เซอร์นี้';
-if (typeof Notification !== 'undefined') {
-if (Notification.permission === 'granted') permStatus = 'อนุญาตแล้ว';
-else if (Notification.permission === 'denied') permStatus = 'ถูกปฏิเสธในเบราว์เซอร์';
-else permStatus = 'ยังไม่ได้ขอสิทธิ์';
-}
-const customCatHtml = customCats.length === 0
-? '<div style="font-size:12px;color:var(--muted);margin-top:8px;">ยังไม่มีหมวดหมู่ที่กำหนดเอง</div>'
-: '<div class="child-list" style="margin-top:10px;">' + customCats.map(function (cat) {
-if (ui.renamingCatId === cat.id) {
-return (
-'<div class="child-card">' +
-'<div class="inline-row">' +
-'<input type="text" class="form-control" id="rename-cat-input" value="' + escapeHtml(ui.renamingCatName) + '" placeholder="ชื่อหมวดหมู่">' +
-'<button type="button" class="btn btn-sm btn-primary" data-action="save-rename-category" data-cat-id="' + cat.id + '">บันทึก</button>' +
-'<button type="button" class="btn btn-sm" data-action="cancel-rename-category">ยกเลิก</button>' +
-'</div>' +
-'</div>'
-);
-}
-return (
-'<div class="child-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-'<span style="font-weight:600;">' + escapeHtml(cat.name) + '</span>' +
-'<div class="inline-row">' +
-'<button type="button" class="btn btn-sm" data-action="start-rename-category" data-cat-id="' + cat.id + '">เปลี่ยนชื่อ</button>' +
-'<button type="button" class="btn btn-sm btn-danger" data-action="delete-category" data-cat-id="' + cat.id + '">ลบ</button>' +
-'</div>' +
-'</div>'
-);
-}).join('') + '</div>';
-return (
-'<section>' +
-'<div class="section-bar">' +
-'<div>' +
-'<h1 class="section-heading">ตั้งค่า</h1>' +
-'<div class="section-sub">หมวดหมู่ การแจ้งเตือน และการสำรองข้อมูล</div>' +
-'</div>' +
-'</div>' +
-'<div class="card">' +
-'<div class="card-title" style="margin-bottom:8px;">หมวดหมู่ที่กำหนดเอง</div>' +
-'<div class="inline-row">' +
-'<input type="text" class="form-control" id="new-category-input" value="' + escapeHtml(ui.newCatName) + '" placeholder="ชื่อหมวดหมู่ใหม่ เช่น การเงิน, ครอบครัว">' +
-'<button type="button" class="btn btn-primary" data-action="add-category">เพิ่ม</button>' +
-'</div>' +
-customCatHtml +
-'</div>' +
-'<div class="card">' +
-'<div class="card-title" style="margin-bottom:8px;">การแจ้งเตือนและปฏิทิน</div>' +
-'<div style="font-size:12px;color:var(--muted);margin-bottom:10px;">สถานะสิทธิ์การแจ้งเตือน: <strong style="color:var(--text);">' + permStatus + '</strong></div>' +
-'<div class="form-group">' +
-'<label class="form-label" for="daily-reminder-input">เวลาแจ้งเตือนสรุปประจำวัน</label>' +
-'<div class="inline-row">' +
-'<input type="time" class="form-control" id="daily-reminder-input" value="' + escapeHtml(state.settings.dailyReminderTime || '') + '">' +
-'<button type="button" class="btn" data-action="save-daily-reminder">บันทึกเวลา</button>' +
-'</div>' +
-'</div>' +
-'<div style="display:flex;flex-direction:column;gap:8px;">' +
-'<button type="button" class="btn btn-primary btn-block" data-action="enable-notifications">' +
-iconSvg('bell') +
-'<span>เปิดการแจ้งเตือน</span>' +
-'</button>' +
-'<button type="button" class="btn btn-block" data-action="export-all-ics">' +
-iconSvg('calendar') +
-'<span>ส่งออกการแจ้งเตือนทั้งหมดเป็น .ics</span>' +
-'</button>' +
-'</div>' +
-'</div>' +
-'<div class="card">' +
-'<div class="card-title" style="margin-bottom:8px;">จัดการข้อมูลและสำรองข้อมูล</div>' +
-'<div style="display:flex;flex-direction:column;gap:8px;">' +
-'<button type="button" class="btn btn-block" data-action="export-json">' +
-iconSvg('download') +
-'<span>ส่งออกข้อมูลทั้งหมดเป็น JSON</span>' +
-'</button>' +
-'<button type="button" class="btn btn-block" data-action="trigger-import-json">' +
-iconSvg('upload') +
-'<span>นำเข้าข้อมูลจากไฟล์ JSON</span>' +
-'</button>' +
-'<button type="button" class="btn btn-danger btn-block" data-action="clear-all-data">' +
-iconSvg('trash') +
-'<span>ล้างข้อมูลทั้งหมด</span>' +
-'</button>' +
-'</div>' +
-'</div>' +
-'</section>'
-);
-}
-// 6. เรนเดอร์โมดัลเพิ่ม/แก้ไขรายการ (Task Modal)
-function renderTaskModal() {
-if (!ui.taskModal) return '';
-const m = ui.taskModal;
-const d = m.draft;
-const allCats = getAllCategories();
-const isFitness = d.category === 'fitness';
-const isShopping = d.category === 'shopping';
-const isSkills = d.category === 'skills';
-// ส่วนเลือกความถี่ตารางเวลา
-const freqs = [
-{ id: 'daily', label: 'ทุกวัน' },
-{ id: 'weekly', label: 'รายสัปดาห์' },
-{ id: 'monthly', label: 'รายเดือน' },
-{ id: 'yearly', label: 'รายปี' },
-{ id: 'once', label: 'ครั้งเดียว' }
-];
-let scheduleDetailHtml = '';
-if (d.schedule.freq === 'weekly') {
-scheduleDetailHtml =
-'<div class="form-group">' +
-'<label class="form-label">เลือกวันในสัปดาห์</label>' +
-'<div class="days-grid">' +
-THAI_DAYS_SHORT.map(function (dayName, idx) {
-const sel = (d.schedule.days || []).includes(idx) ? ' selected' : '';
-return '<button type="button" class="day-cell-btn' + sel + '" data-action="toggle-draft-weekday" data-day="' + idx + '">' + dayName + '</button>';
-}).join('') +
-'</div>' +
-'</div>';
-} else if (d.schedule.freq === 'monthly') {
-const nums = [];
-for (let n = 1; n <= 31; n++) nums.push(n);
-scheduleDetailHtml =
-'<div class="form-group">' +
-'<label class="form-label">เลือกวันที่ของเดือน</label>' +
-'<div class="dates-grid">' +
-nums.map(function (num) {
-const sel = (d.schedule.dates || []).includes(num) ? ' selected' : '';
-return '<button type="button" class="day-cell-btn' + sel + '" data-action="toggle-draft-monthdate" data-date="' + num + '">' + num + '</button>';
-}).join('') +
-'</div>' +
-'</div>';
-} else if (d.schedule.freq === 'yearly') {
-const md = d.schedule.monthDate || { month: 1, day: 1 };
-const daysOpts = [];
-for (let dayN = 1; dayN <= 31; dayN++) {
-daysOpts.push('<option value="' + dayN + '"' + (Number(md.day) === dayN ? ' selected' : '') + '>วันที่ ' + dayN + '</option>');
-}
-scheduleDetailHtml =
-'<div class="form-group">' +
-'<label class="form-label">เลือกเดือนและวันที่ประจำปี</label>' +
-'<div class="grid-2">' +
-'<select class="form-control" data-draft-field="yearly-month">' +
-THAI_MONTHS.map(function (mName, mIdx) {
-const mVal = mIdx + 1;
-return '<option value="' + mVal + '"' + (Number(md.month) === mVal ? ' selected' : '') + '>' + mName + '</option>';
-}).join('') +
-'</select>' +
-'<select class="form-control" data-draft-field="yearly-day">' + daysOpts.join('') + '</select>' +
-'</div>' +
-'</div>';
-} else if (d.schedule.freq === 'once') {
-scheduleDetailHtml =
-'<div class="form-group">' +
-'<label class="form-label" for="task-once-date">วันที่กำหนด</label>' +
-'<input type="date" id="task-once-date" class="form-control" data-draft-field="onceDate" value="' + escapeHtml(d.schedule.onceDate || dateToStr(new Date())) + '">' +
-'</div>';
-}
-// ส่วนรายการลูกตามประเภทหมวดหมู่
-let childrenBuilderHtml = '';
-if (isFitness) {
-const tplOptions = '<option value="">-- เลือกจากเทมเพลต (ไม่บังคับ) --</option>' +
-state.templates.map(function (tpl) {
-return '<option value="' + tpl.id + '"' + (d.templateId === tpl.id ? ' selected' : '') + '>' + escapeHtml(tpl.name) + '</option>';
-}).join('');
-const exRows = (d.exercises || []).map(function (ex, idx) {
-return (
-'<div class="builder-box">' +
-'<div class="builder-box-header">' +
-'<span>ท่าที่ ' + (idx + 1) + '</span>' +
-'<button type="button" class="btn btn-sm btn-danger" data-action="remove-draft-exercise" data-idx="' + idx + '">ลบ</button>' +
-'</div>' +
-'<div class="form-group">' +
-'<input type="text" class="form-control" placeholder="ชื่อท่าออกกำลังกาย" data-ex-idx="' + idx + '" data-ex-field="name" value="' + escapeHtml(ex.name) + '">' +
-'</div>' +
-'<div class="grid-2" style="margin-bottom:6px;">' +
-'<div><label class="form-label">จำนวนเซ็ต</label><input type="number" min="1" class="form-control" data-ex-idx="' + idx + '" data-ex-field="sets" value="' + escapeHtml(ex.sets) + '"></div>' +
-'<div><label class="form-label">จำนวนครั้ง</label><input type="number" min="1" class="form-control" data-ex-idx="' + idx + '" data-ex-field="reps" value="' + escapeHtml(ex.reps) + '"></div>' +
-'</div>' +
-'<div class="grid-2" style="margin-bottom:6px;">' +
-'<div><label class="form-label">น้ำหนัก (กก.)</label><input type="number" min="0" step="0.5" class="form-control" data-ex-idx="' + idx + '" data-ex-field="weight" value="' + escapeHtml(ex.weight) + '"></div>' +
-'<div><label class="form-label">เวลาพัก (วินาที)</label><input type="number" min="0" step="5" class="form-control" data-ex-idx="' + idx + '" data-ex-field="restSec" value="' + escapeHtml(ex.restSec) + '"></div>' +
-'</div>' +
-'<input type="text" class="form-control" placeholder="หมายเหตุท่าฝึก (ถ้ามี)" data-ex-idx="' + idx + '" data-ex-field="notes" value="' + escapeHtml(ex.notes || '') + '">' +
-'</div>'
-);
-}).join('');
-childrenBuilderHtml =
-'<div class="form-group">' +
-'<label class="form-label">แนบเทมเพลตการออกกำลังกาย</label>' +
-'<select class="form-control" data-draft-field="templateId">' + tplOptions + '</select>' +
-'</div>' +
-'<div class="form-group">' +
-'<div class="section-bar" style="margin-bottom:6px;">' +
-'<label class="form-label" style="margin:0;">รายการท่าออกกำลังกาย</label>' +
-'<button type="button" class="btn btn-sm" data-action="add-draft-exercise">' + iconSvg('plus') + '<span>เพิ่มท่า</span></button>' +
-'</div>' +
-exRows +
-'</div>';
-} else if (isShopping) {
-const shopRows = (d.subtasks || []).map(function (sub, idx) {
-const meta = (sub.meta && typeof sub.meta === 'object') ? sub.meta : { qty: '', unit: '', price: '' };
-return (
-'<div class="builder-box">' +
-'<div class="builder-box-header">' +
-'<span>รายการที่ ' + (idx + 1) + '</span>' +
-'<button type="button" class="btn btn-sm btn-danger" data-action="remove-draft-subtask" data-idx="' + idx + '">ลบ</button>' +
-'</div>' +
-'<div class="form-group">' +
-'<input type="text" class="form-control" placeholder="ชื่อสินค้า" data-sub-idx="' + idx + '" data-sub-field="title" value="' + escapeHtml(sub.title) + '">' +
-'</div>' +
-'<div class="grid-3">' +
-'<input type="text" class="form-control" placeholder="จำนวน" data-sub-idx="' + idx + '" data-sub-field="qty" value="' + escapeHtml(meta.qty || '') + '">' +
-'<input type="text" class="form-control" placeholder="หน่วย" data-sub-idx="' + idx + '" data-sub-field="unit" value="' + escapeHtml(meta.unit || '') + '">' +
-'<input type="text" class="form-control" placeholder="ราคา" data-sub-idx="' + idx + '" data-sub-field="price" value="' + escapeHtml(meta.price || '') + '">' +
-'</div>' +
-'</div>'
-);
-}).join('');
-childrenBuilderHtml =
-'<div class="form-group">' +
-'<div class="section-bar" style="margin-bottom:6px;">' +
-'<label class="form-label" style="margin:0;">รายการซื้อของ</label>' +
-'<button type="button" class="btn btn-sm" data-action="add-draft-subtask">' + iconSvg('plus') + '<span>เพิ่มสินค้า</span></button>' +
-'</div>' +
-shopRows +
-'</div>';
-} else if (isSkills) {
-const drillRows = (d.subtasks || []).map(function (sub, idx) {
-const meta = (sub.meta && typeof sub.meta === 'object') ? sub.meta : { duration: '', focus: '' };
-return (
-'<div class="builder-box">' +
-'<div class="builder-box-header">' +
-'<span>แบบฝึกหัดที่ ' + (idx + 1) + '</span>' +
-'<button type="button" class="btn btn-sm btn-danger" data-action="remove-draft-subtask" data-idx="' + idx + '">ลบ</button>' +
-'</div>' +
-'<div class="form-group">' +
-'<input type="text" class="form-control" placeholder="ชื่อแบบฝึกหัด" data-sub-idx="' + idx + '" data-sub-field="title" value="' + escapeHtml(sub.title) + '">' +
-'</div>' +
-'<div class="grid-2">' +
-'<input type="text" class="form-control" placeholder="ระยะเวลา (นาที)" data-sub-idx="' + idx + '" data-sub-field="duration" value="' + escapeHtml(meta.duration || '') + '">' +
-'<input type="text" class="form-control" placeholder="จุดโฟกัส" data-sub-idx="' + idx + '" data-sub-field="focus" value="' + escapeHtml(meta.focus || '') + '">' +
-'</div>' +
-'</div>'
-);
-}).join('');
-childrenBuilderHtml =
-'<div class="form-group">' +
-'<div class="section-bar" style="margin-bottom:6px;">' +
-'<label class="form-label" style="margin:0;">แบบฝึกทักษะ</label>' +
-'<button type="button" class="btn btn-sm" data-action="add-draft-subtask">' + iconSvg('plus') + '<span>เพิ่มแบบฝึก</span></button>' +
-'</div>' +
-drillRows +
-'</div>';
-} else {
-const subRows = (d.subtasks || []).map(function (sub, sIdx) {
-const nestedList = (sub.items || []).map(function (itm, iIdx) {
-return (
-'<div class="inline-row" style="margin-top:6px;">' +
-'<input type="text" class="form-control" placeholder="รายการย่อยภายใน" data-sub-idx="' + sIdx + '" data-item-idx="' + iIdx + '" data-item-field="label" value="' + escapeHtml(itm.label) + '">' +
-'<input type="text" class="form-control" style="max-width:110px;" placeholder="รายละเอียด" data-sub-idx="' + sIdx + '" data-item-idx="' + iIdx + '" data-item-field="meta" value="' + escapeHtml(itm.meta || '') + '">' +
-'<button type="button" class="btn btn-sm btn-danger" data-action="remove-draft-nested-item" data-sub-idx="' + sIdx + '" data-item-idx="' + iIdx + '">ลบ</button>' +
-'</div>'
-);
-}).join('');
-return (
-'<div class="builder-box">' +
-'<div class="builder-box-header">' +
-'<span>งานย่อยที่ ' + (sIdx + 1) + '</span>' +
-'<div class="inline-row">' +
-'<button type="button" class="btn btn-sm" data-action="add-draft-nested-item" data-sub-idx="' + sIdx + '">+ ข้อย่อย</button>' +
-'<button type="button" class="btn btn-sm btn-danger" data-action="remove-draft-subtask" data-idx="' + sIdx + '">ลบ</button>' +
-'</div>' +
-'</div>' +
-'<input type="text" class="form-control" placeholder="ชื่องานย่อย" data-sub-idx="' + sIdx + '" data-sub-field="title" value="' + escapeHtml(sub.title) + '">' +
-nestedList +
-'</div>'
-);
-}).join('');
-childrenBuilderHtml =
-'<div class="form-group">' +
-'<div class="section-bar" style="margin-bottom:6px;">' +
-'<label class="form-label" style="margin:0;">งานย่อยและรายการภายใน</label>' +
-'<button type="button" class="btn btn-sm" data-action="add-draft-subtask">' + iconSvg('plus') + '<span>เพิ่มงานย่อย</span></button>' +
-'</div>' +
-subRows +
-'</div>';
-}
-return (
-'<div class="modal-backdrop" data-action="close-modal-backdrop">' +
-'<div class="modal-sheet" role="dialog" aria-modal="true">' +
-'<div class="modal-header">' +
-'<div class="modal-title">' + (m.mode === 'edit' ? 'แก้ไขรายการ' : 'เพิ่มรายการใหม่') + '</div>' +
-'<button type="button" class="btn btn-sm" data-action="close-task-modal" aria-label="ปิด">' + iconSvg('close') + '</button>' +
-'</div>' +
-'<div class="modal-body">' +
-(m.error ? '<div class="error-text">' + escapeHtml(m.error) + '</div>' : '') +
-'<div class="form-group">' +
-'<label class="form-label">หมวดหมู่</label>' +
-'<div class="chip-grid">' +
-allCats.map(function (cat) {
-const sel = d.category === cat.id ? ' selected' : '';
-return '<button type="button" class="chip-btn' + sel + '" data-action="select-draft-category" data-cat-id="' + cat.id + '">' + escapeHtml(cat.name) + '</button>';
-}).join('') +
-'</div>' +
-'</div>' +
-'<div class="form-group">' +
-'<label class="form-label" for="task-title-input">ชื่อรายการ</label>' +
-'<input type="text" id="task-title-input" class="form-control" data-draft-field="title" placeholder="ระบุสิ่งที่ต้องทำหรือนิสัยที่ต้องการฝึก" value="' + escapeHtml(d.title) + '">' +
-'</div>' +
-'<div class="form-group">' +
-'<label class="form-label" for="task-notes-input">บันทึกเพิ่มเติม</label>' +
-'<textarea id="task-notes-input" class="form-control" data-draft-field="notes" placeholder="รายละเอียดหรือคำแนะนำเพิ่มเติม">' + escapeHtml(d.notes || '') + '</textarea>' +
-'</div>' +
-'<div class="form-group">' +
-'<label class="form-label">ตารางเวลา</label>' +
-'<div class="chip-grid">' +
-freqs.map(function (f) {
-const sel = d.schedule.freq === f.id ? ' selected' : '';
-return '<button type="button" class="chip-btn' + sel + '" data-action="select-draft-freq" data-freq="' + f.id + '">' + f.label + '</button>';
-}).join('') +
-'</div>' +
-'</div>' +
-scheduleDetailHtml +
-'<div class="form-group">' +
-'<label class="form-label">ระดับความสำคัญ</label>' +
-'<div class="grid-3">' +
-['high', 'med', 'low'].map(function (p) {
-const sel = d.priority === p ? ' selected' : '';
-return '<button type="button" class="chip-btn' + sel + '" data-action="select-draft-priority" data-priority="' + p + '">' + PRIORITY_LABELS[p] + '</button>';
-}).join('') +
-'</div>' +
-'</div>' +
-'<div class="form-group">' +
-'<label class="form-label">การแจ้งเตือน</label>' +
-'<div class="inline-row">' +
-'<button type="button" class="chip-btn' + (d.reminderEnabled ? ' selected' : '') + '" data-action="toggle-draft-reminder">' +
-(d.reminderEnabled ? 'เปิดการแจ้งเตือน' : 'ปิดการแจ้งเตือน') +
-'</button>' +
-(d.reminderEnabled
-? '<input type="time" class="form-control" style="max-width:140px;" data-draft-field="reminderTime" value="' + escapeHtml(d.reminderTime || '09:00') + '">'
-: '') +
-'</div>' +
-'</div>' +
-childrenBuilderHtml +
-'</div>' +
-'<div class="modal-footer">' +
-'<button type="button" class="btn" data-action="close-task-modal">ยกเลิก</button>' +
-'<button type="button" class="btn btn-primary" data-action="save-task-modal">บันทึกรายการ</button>' +
-'</div>' +
-'</div>' +
-'</div>'
-);
-}
-// 7. เรนเดอร์โมดัลเพิ่ม/แก้ไขเป้าหมาย (Goal Modal)
-function renderGoalModal() {
-if (!ui.goalModal) return '';
-const m = ui.goalModal;
-const d = m.draft;
-const horizons = [
-{ id: 'month', label: 'เดือนนี้' },
-{ id: 'year', label: 'ปีนี้' },
-{ id: 'multiyear', label: 'ระยะยาว' }
-];
-const msRows = (d.milestones || []).map(function (ms, idx) {
-return (
-'<div class="builder-box">' +
-'<div class="builder-box-header">' +
-'<span>หมุดหมายที่ ' + (idx + 1) + '</span>' +
-'<button type="button" class="btn btn-sm btn-danger" data-action="remove-goal-milestone" data-idx="' + idx + '">ลบ</button>' +
-'</div>' +
-'<div class="form-group">' +
-'<input type="text" class="form-control" placeholder="ชื่อหมุดหมาย" data-ms-idx="' + idx + '" data-ms-field="title" value="' + escapeHtml(ms.title) + '">' +
-'</div>' +
-'<input type="date" class="form-control" data-ms-idx="' + idx + '" data-ms-field="targetDate" value="' + escapeHtml(ms.targetDate || '') + '">' +
-'</div>'
-);
-}).join('');
-return (
-'<div class="modal-backdrop" data-action="close-modal-backdrop">' +
-'<div class="modal-sheet" role="dialog" aria-modal="true">' +
-'<div class="modal-header">' +
-'<div class="modal-title">' + (m.mode === 'edit' ? 'แก้ไขเป้าหมาย' : 'เพิ่มเป้าหมายใหม่') + '</div>' +
-'<button type="button" class="btn btn-sm" data-action="close-goal-modal" aria-label="ปิด">' + iconSvg('close') + '</button>' +
-'</div>' +
-'<div class="modal-body">' +
-(m.error ? '<div class="error-text">' + escapeHtml(m.error) + '</div>' : '') +
-'<div class="form-group">' +
-'<label class="form-label" for="goal-title-input">ชื่อเป้าหมาย</label>' +
-'<input type="text" id="goal-title-input" class="form-control" data-goal-field="title" placeholder="ระบุเป้าหมายของคุณ" value="' + escapeHtml(d.title) + '">' +
-'</div>' +
-'<div class="form-group">' +
-'<label class="form-label" for="goal-desc-input">รายละเอียด</label>' +
-'<textarea id="goal-desc-input" class="form-control" data-goal-field="description" placeholder="เหตุผลหรือแผนการดำเนินการ">' + escapeHtml(d.description || '') + '</textarea>' +
-'</div>' +
-'<div class="form-group">' +
-'<label class="form-label">ช่วงเวลาเป้าหมาย</label>' +
-'<div class="grid-3">' +
-horizons.map(function (h) {
-const sel = d.horizon === h.id ? ' selected' : '';
-return '<button type="button" class="chip-btn' + sel + '" data-action="select-goal-horizon" data-horizon="' + h.id + '">' + h.label + '</button>';
-}).join('') +
-'</div>' +
-'</div>' +
-'<div class="form-group">' +
-'<label class="form-label" for="goal-date-input">วันที่กำหนดเสร็จ</label>' +
-'<input type="date" id="goal-date-input" class="form-control" data-goal-field="targetDate" value="' + escapeHtml(d.targetDate || dateToStr(new Date())) + '">' +
-'</div>' +
-'<div class="form-group">' +
-'<div class="section-bar" style="margin-bottom:6px;">' +
-'<label class="form-label" style="margin:0;">หมุดหมายย่อย (Milestones)</label>' +
-'<button type="button" class="btn btn-sm" data-action="add-goal-milestone">' + iconSvg('plus') + '<span>เพิ่มหมุดหมาย</span></button>' +
-'</div>' +
-msRows +
-'</div>' +
-'</div>' +
-'<div class="modal-footer">' +
-'<button type="button" class="btn" data-action="close-goal-modal">ยกเลิก</button>' +
-'<button type="button" class="btn btn-primary" data-action="save-goal-modal">บันทึกเป้าหมาย</button>' +
-'</div>' +
-'</div>' +
-'</div>'
-);
-}
-// 8. เรนเดอร์โมดัลสร้าง/แก้ไขเทมเพลตการออกกำลังกาย (Template Modal)
-function renderTemplateModal() {
-if (!ui.templateModal) return '';
-const m = ui.templateModal;
-const d = m.draft;
-const types = ['hyrox', 'weight', 'functional', 'cardio', 'custom'];
-const exRows = (d.exercises || []).map(function (ex, idx) {
-return (
-'<div class="builder-box">' +
-'<div class="builder-box-header">' +
-'<span>ท่าที่ ' + (idx + 1) + '</span>' +
-'<button type="button" class="btn btn-sm btn-danger" data-action="remove-tpl-exercise" data-idx="' + idx + '">ลบ</button>' +
-'</div>' +
-'<div class="form-group">' +
-'<input type="text" class="form-control" placeholder="ชื่อท่าออกกำลังกาย" data-tpl-ex-idx="' + idx + '" data-tpl-ex-field="name" value="' + escapeHtml(ex.name) + '">' +
-'</div>' +
-'<div class="grid-2" style="margin-bottom:6px;">' +
-'<div><label class="form-label">จำนวนเซ็ต</label><input type="number" min="1" class="form-control" data-tpl-ex-idx="' + idx + '" data-tpl-ex-field="sets" value="' + escapeHtml(ex.sets) + '"></div>' +
-'<div><label class="form-label">จำนวนครั้ง</label><input type="number" min="1" class="form-control" data-tpl-ex-idx="' + idx + '" data-tpl-ex-field="reps" value="' + escapeHtml(ex.reps) + '"></div>' +
-'</div>' +
-'<div class="grid-2" style="margin-bottom:6px;">' +
-'<div><label class="form-label">น้ำหนัก (กก.)</label><input type="number" min="0" step="0.5" class="form-control" data-tpl-ex-idx="' + idx + '" data-tpl-ex-field="weight" value="' + escapeHtml(ex.weight) + '"></div>' +
-'<div><label class="form-label">เวลาพัก (วินาที)</label><input type="number" min="0" step="5" class="form-control" data-tpl-ex-idx="' + idx + '" data-tpl-ex-field="restSec" value="' + escapeHtml(ex.restSec) + '"></div>' +
-'</div>' +
-'<input type="text" class="form-control" placeholder="หมายเหตุท่าฝึก" data-tpl-ex-idx="' + idx + '" data-tpl-ex-field="notes" value="' + escapeHtml(ex.notes || '') + '">' +
-'</div>'
-);
-}).join('');
-return (
-'<div class="modal-backdrop" data-action="close-modal-backdrop">' +
-'<div class="modal-sheet" role="dialog" aria-modal="true">' +
-'<div class="modal-header">' +
-'<div class="modal-title">' + (m.mode === 'edit' ? 'แก้ไขเทมเพลต' : 'สร้างเทมเพลตใหม่') + '</div>' +
-'<button type="button" class="btn btn-sm" data-action="close-template-modal" aria-label="ปิด">' + iconSvg('close') + '</button>' +
-'</div>' +
-'<div class="modal-body">' +
-(m.error ? '<div class="error-text">' + escapeHtml(m.error) + '</div>' : '') +
-'<div class="form-group">' +
-'<label class="form-label" for="tpl-name-input">ชื่อเทมเพลต</label>' +
-'<input type="text" id="tpl-name-input" class="form-control" data-tpl-field="name" placeholder="เช่น Hyrox Day 1, Full Body" value="' + escapeHtml(d.name) + '">' +
-'</div>' +
-'<div class="form-group">' +
-'<label class="form-label">ประเภทการฝึก</label>' +
-'<div class="chip-grid">' +
-types.map(function (tp) {
-const sel = d.type === tp ? ' selected' : '';
-return '<button type="button" class="chip-btn' + sel + '" data-action="select-tpl-type" data-type="' + tp + '">' + TEMPLATE_TYPE_LABELS[tp] + '</button>';
-}).join('') +
-'</div>' +
-'</div>' +
-'<div class="form-group">' +
-'<div class="section-bar" style="margin-bottom:6px;">' +
-'<label class="form-label" style="margin:0;">รายการท่าออกกำลังกาย</label>' +
-'<button type="button" class="btn btn-sm" data-action="add-tpl-exercise">' + iconSvg('plus') + '<span>เพิ่มท่า</span></button>' +
-'</div>' +
-exRows +
-'</div>' +
-'</div>' +
-'<div class="modal-footer">' +
-'<button type="button" class="btn" data-action="close-template-modal">ยกเลิก</button>' +
-'<button type="button" class="btn btn-primary" data-action="save-template-modal">บันทึกเทมเพลต</button>' +
-'</div>' +
-'</div>' +
-'</div>'
-);
-}
-function renderModals() {
-const root = document.getElementById('modal-root');
-if (!root) return;
-if (ui.taskModal) {
-root.innerHTML = renderTaskModal();
-} else if (ui.goalModal) {
-root.innerHTML = renderGoalModal();
-} else if (ui.templateModal) {
-root.innerHTML = renderTemplateModal();
-} else {
-root.innerHTML = '';
-}
-}
-function renderApp() {
-const headerEl = document.getElementById('top-header');
-const mainEl = document.getElementById('main-content');
-const navEl = document.getElementById('bottom-nav');
-if (headerEl) headerEl.innerHTML = renderHeader();
-if (navEl) navEl.innerHTML = renderBottomNav();
-if (mainEl) {
-if (ui.activeTab === 'today') mainEl.innerHTML = renderToday();
-else if (ui.activeTab === 'goals') mainEl.innerHTML = renderGoals();
-else if (ui.activeTab === 'stats') mainEl.innerHTML = renderStats();
-else if (ui.activeTab === 'templates') mainEl.innerHTML = renderTemplates();
-else if (ui.activeTab === 'settings') mainEl.innerHTML = renderSettings();
-}
-renderModals();
-}
-// สร้างร่างข้อมูลสำหรับเปิดโมดัลต่างๆ
-function createEmptyTaskDraft(preset) {
-const todayStr = dateToStr(new Date());
-const base = {
-id: uid('task'),
-title: '',
-notes: '',
-category: 'personal',
-type: 'recurring',
-schedule: {
-freq: 'daily',
-days: [1, 2, 3, 4, 5],
-dates: [1],
-monthDate: { month: 1, day: 1 },
-onceDate: todayStr
-},
-priority: 'med',
-reminderTime: '09:00',
-reminderEnabled: false,
-streak: 0,
-bestStreak: 0,
-lastDoneDate: null,
-completedAt: null,
-templateId: null,
-exercises: [],
-subtasks: []
-};
-return Object.assign(base, preset || {});
-}
-function openAddTaskModal(preset) {
-ui.taskModal = {
-mode: 'add',
-draft: createEmptyTaskDraft(preset),
-error: ''
-};
-renderModals();
-}
-function openEditTaskModal(taskId) {
-const task = state.tasks.find(function (t) { return t.id === taskId; });
-if (!task) return;
-const copy = JSON.parse(JSON.stringify(task));
-ui.taskModal = {
-mode: 'edit',
-draft: copy,
-error: ''
-};
-renderModals();
-}
-function saveTaskFromModal() {
-if (!ui.taskModal) return;
-const d = ui.taskModal.draft;
-const title = String(d.title || '').trim();
-if (!title) {
-ui.taskModal.error = 'กรุณาระบุชื่อรายการ';
-renderModals();
-return;
-}
-if (d.schedule.freq === 'weekly' && (!Array.isArray(d.schedule.days) || d.schedule.days.length === 0)) {
-ui.taskModal.error = 'กรุณาเลือกวันในสัปดาห์อย่างน้อย 1 วัน';
-renderModals();
-return;
-}
-if (d.schedule.freq === 'monthly' && (!Array.isArray(d.schedule.dates) || d.schedule.dates.length === 0)) {
-ui.taskModal.error = 'กรุณาเลือกวันที่ของเดือนอย่างน้อย 1 วัน';
-renderModals();
-return;
-}
-if (d.schedule.freq === 'once' && !d.schedule.onceDate) {
-ui.taskModal.error = 'กรุณาเลือกวันที่กำหนด';
-renderModals();
-return;
-}
-d.title = title;
-d.notes = String(d.notes || '').trim();
-d.type = d.schedule.freq === 'once' ? 'once' : 'recurring';
-if (!d.reminderEnabled) {
-d.reminderTime = null;
-} else if (!d.reminderTime) {
-d.reminderTime = '09:00';
-}
-// กรองรายการย่อยที่ว่างเปล่าออก
-if (d.category === 'fitness') {
-d.exercises = (d.exercises || [])
-.filter(function (ex) { return String(ex.name || '').trim().length > 0; })
-.map(function (ex) {
-return {
-id: ex.id || uid('ex'),
-name: String(ex.name).trim(),
-sets: Math.max(1, Number(ex.sets) || 1),
-reps: Math.max(1, Number(ex.reps) || 1),
-weight: Math.max(0, Number(ex.weight) || 0),
-restSec: Math.max(0, Number(ex.restSec) || 0),
-notes: String(ex.notes || '').trim(),
-done: Boolean(ex.done)
-};
-});
-d.subtasks = [];
-} else {
-d.subtasks = (d.subtasks || [])
-.filter(function (sub) { return String(sub.title || '').trim().length > 0; })
-.map(function (sub) {
-const cleanItems = Array.isArray(sub.items)
-? sub.items
-.filter(function (itm) { return String(itm.label || '').trim().length > 0; })
-.map(function (itm) {
-return {
-id: itm.id || uid('itm'),
-label: String(itm.label).trim(),
-done: Boolean(itm.done),
-meta: String(itm.meta || '').trim()
-};
-})
-: [];
-return {
-id: sub.id || uid('sub'),
-title: String(sub.title).trim(),
-done: Boolean(sub.done),
-meta: sub.meta || null,
-items: cleanItems
-};
-});
-d.exercises = [];
-}
-if (ui.taskModal.mode === 'edit') {
-const idx = state.tasks.findIndex(function (t) { return t.id === d.id; });
-if (idx !== -1) {
-state.tasks[idx] = d;
-}
-showSnackbar('อัปเดตรายการเรียบร้อยแล้ว');
-} else {
-state.tasks.unshift(d);
-showSnackbar('เพิ่มรายการใหม่เรียบร้อยแล้ว');
-}
-syncTodayChildrenState();
-save();
-ui.taskModal = null;
-renderApp();
-}
-function openAddGoalModal() {
-ui.goalModal = {
-mode: 'add',
-draft: {
-id: uid('goal'),
-title: '',
-description: '',
-horizon: ui.goalHorizon || 'month',
-targetDate: dateToStr(new Date()),
-milestones: []
-},
-error: ''
-};
-renderModals();
-}
-function openEditGoalModal(goalId) {
-const goal = state.goals.find(function (g) { return g.id === goalId; });
-if (!goal) return;
-ui.goalModal = {
-mode: 'edit',
-draft: JSON.parse(JSON.stringify(goal)),
-error: ''
-};
-renderModals();
-}
-function saveGoalFromModal() {
-if (!ui.goalModal) return;
-const d = ui.goalModal.draft;
-const title = String(d.title || '').trim();
-if (!title) {
-ui.goalModal.error = 'กรุณาระบุชื่อเป้าหมาย';
-renderModals();
-return;
-}
-d.title = title;
-d.description = String(d.description || '').trim();
-d.milestones = (d.milestones || [])
-.filter(function (ms) { return String(ms.title || '').trim().length > 0; })
-.map(function (ms) {
-return {
-id: ms.id || uid('ms'),
-title: String(ms.title).trim(),
-done: Boolean(ms.done),
-targetDate: ms.targetDate || ''
-};
-});
-if (ui.goalModal.mode === 'edit') {
-const idx = state.goals.findIndex(function (g) { return g.id === d.id; });
-if (idx !== -1) state.goals[idx] = d;
-showSnackbar('บันทึกการแก้ไขเป้าหมายแล้ว');
-} else {
-state.goals.unshift(d);
-ui.goalHorizon = d.horizon;
-showSnackbar('เพิ่มเป้าหมายใหม่แล้ว');
-}
-save();
-ui.goalModal = null;
-renderApp();
-}
-function openAddTemplateModal() {
-ui.templateModal = {
-mode: 'add',
-draft: {
-id: uid('tpl'),
-name: '',
-type: 'hyrox',
-exercises: [
-{ name: '', sets: 3, reps: 10, weight: 0, restSec: 60, notes: '' }
-]
-},
-error: ''
-};
-renderModals();
-}
-function openEditTemplateModal(tplId) {
-const tpl = state.templates.find(function (t) { return t.id === tplId; });
-if (!tpl) return;
-ui.templateModal = {
-mode: 'edit',
-draft: JSON.parse(JSON.stringify(tpl)),
-error: ''
-};
-renderModals();
-}
-function saveTemplateFromModal() {
-if (!ui.templateModal) return;
-const d = ui.templateModal.draft;
-const name = String(d.name || '').trim();
-if (!name) {
-ui.templateModal.error = 'กรุณาระบุชื่อเทมเพลต';
-renderModals();
-return;
-}
-const cleanEx = (d.exercises || [])
-.filter(function (ex) { return String(ex.name || '').trim().length > 0; })
-.map(function (ex) {
-return {
-name: String(ex.name).trim(),
-sets: Math.max(1, Number(ex.sets) || 1),
-reps: Math.max(1, Number(ex.reps) || 1),
-weight: Math.max(0, Number(ex.weight) || 0),
-restSec: Math.max(0, Number(ex.restSec) || 0),
-notes: String(ex.notes || '').trim()
-};
-});
-if (cleanEx.length === 0) {
-ui.templateModal.error = 'กรุณาเพิ่มท่าออกกำลังกายอย่างน้อย 1 ท่า';
-renderModals();
-return;
-}
-d.name = name;
-d.exercises = cleanEx;
-if (ui.templateModal.mode === 'edit') {
-const idx = state.templates.findIndex(function (t) { return t.id === d.id; });
-if (idx !== -1) state.templates[idx] = d;
-showSnackbar('อัปเดตเทมเพลตเรียบร้อยแล้ว');
-} else {
-state.templates.unshift(d);
-showSnackbar('สร้างเทมเพลตใหม่เรียบร้อยแล้ว');
-}
-save();
-ui.templateModal = null;
-renderApp();
-}
-// จัดการเหตุการณ์คลิกทั้งหมดแบบรวมศูนย์ (Event Delegation)
-document.addEventListener('click', function (e) {
-const actionEl = e.target.closest('[data-action]');
-if (!actionEl) return;
-const action = actionEl.getAttribute('data-action');
-// ป้องกันการกระจายเหตุการณ์เมื่อกดปุ่มเช็กถูกภายในการ์ดงาน
-if (action === 'toggle-task' || action === 'toggle-exercise' || action === 'toggle-subtask' || action === 'toggle-item') {
-e.stopPropagation();
-}
-switch (action) {
-case 'switch-tab': {
-ui.activeTab = actionEl.getAttribute('data-tab') || 'today';
-renderApp();
-break;
-}
-case 'toggle-expand-task': {
-const tid = actionEl.getAttribute('data-task-id');
-ui.expandedTaskIds[tid] = !ui.expandedTaskIds[tid];
-renderApp();
-break;
-}
-case 'toggle-completed-collapse': {
-ui.completedCollapsed = !ui.completedCollapsed;
-renderApp();
-break;
-}
-case 'toggle-task': {
-toggleTask(actionEl.getAttribute('data-task-id'));
-break;
-}
-case 'toggle-exercise': {
-toggleExercise(actionEl.getAttribute('data-task-id'), actionEl.getAttribute('data-ex-id'));
-break;
-}
-case 'toggle-subtask': {
-toggleSubtask(actionEl.getAttribute('data-task-id'), actionEl.getAttribute('data-sub-id'));
-break;
-}
-case 'toggle-item': {
-toggleItem(
-actionEl.getAttribute('data-task-id'),
-actionEl.getAttribute('data-sub-id'),
-actionEl.getAttribute('data-item-id')
-);
-break;
-}
-case 'open-add-task': {
-openAddTaskModal();
-break;
-}
-case 'open-edit-task': {
-openEditTaskModal(actionEl.getAttribute('data-task-id'));
-break;
-}
-case 'delete-task': {
-const tid = actionEl.getAttribute('data-task-id');
-const task = state.tasks.find(function (t) { return t.id === tid; });
-if (!task) return;
-openConfirm({
-title: 'ลบรายการ',
-message: 'ต้องการลบรายการ "' + task.title + '" ใช่หรือไม่?',
-confirmLabel: 'ลบรายการ',
-danger: true,
-onConfirm: function () {
-state.tasks = state.tasks.filter(function (t) { return t.id !== tid; });
-evaluateTodayGlobalStreak();
-save();
-renderApp();
-showSnackbar('ลบรายการเรียบร้อยแล้ว');
-}
-});
-break;
-}
-case 'export-task-ics': {
-const tid = actionEl.getAttribute('data-task-id');
-const task = state.tasks.find(function (t) { return t.id === tid; });
-if (!task) return;
-const ics = generateICS(task);
-downloadICS(ics, 'task-' + task.id + '.ics');
-showSnackbar('ส่งออกไฟล์ .ics เรียบร้อยแล้ว');
-break;
-}
-case 'close-task-modal': {
-ui.taskModal = null;
-renderModals();
-break;
-}
-case 'save-task-modal': {
-saveTaskFromModal();
-break;
-}
-case 'select-draft-category': {
-if (!ui.taskModal) return;
-ui.taskModal.draft.category = actionEl.getAttribute('data-cat-id');
-renderModals();
-break;
-}
-case 'select-draft-freq': {
-if (!ui.taskModal) return;
-ui.taskModal.draft.schedule.freq = actionEl.getAttribute('data-freq');
-renderModals();
-break;
-}
-case 'toggle-draft-weekday': {
-if (!ui.taskModal) return;
-const day = Number(actionEl.getAttribute('data-day'));
-const days = ui.taskModal.draft.schedule.days || [];
-const idx = days.indexOf(day);
-if (idx === -1) days.push(day);
-else days.splice(idx, 1);
-days.sort(function (a, b) { return a - b; });
-ui.taskModal.draft.schedule.days = days;
-renderModals();
-break;
-}
-case 'toggle-draft-monthdate': {
-if (!ui.taskModal) return;
-const dt = Number(actionEl.getAttribute('data-date'));
-const dates = ui.taskModal.draft.schedule.dates || [];
-const idx = dates.indexOf(dt);
-if (idx === -1) dates.push(dt);
-else dates.splice(idx, 1);
-dates.sort(function (a, b) { return a - b; });
-ui.taskModal.draft.schedule.dates = dates;
-renderModals();
-break;
-}
-case 'select-draft-priority': {
-if (!ui.taskModal) return;
-ui.taskModal.draft.priority = actionEl.getAttribute('data-priority');
-renderModals();
-break;
-}
-case 'toggle-draft-reminder': {
-if (!ui.taskModal) return;
-ui.taskModal.draft.reminderEnabled = !ui.taskModal.draft.reminderEnabled;
-if (ui.taskModal.draft.reminderEnabled && !ui.taskModal.draft.reminderTime) {
-ui.taskModal.draft.reminderTime = '09:00';
-}
-renderModals();
-break;
-}
-case 'add-draft-exercise': {
-if (!ui.taskModal) return;
-ui.taskModal.draft.exercises.push({
-id: uid('ex'),
-name: '',
-sets: 3,
-reps: 10,
-weight: 0,
-restSec: 60,
-notes: '',
-done: false
-});
-renderModals();
-break;
-}
-case 'remove-draft-exercise': {
-if (!ui.taskModal) return;
-const idx = Number(actionEl.getAttribute('data-idx'));
-ui.taskModal.draft.exercises.splice(idx, 1);
-renderModals();
-break;
-}
-case 'add-draft-subtask': {
-if (!ui.taskModal) return;
-const cat = ui.taskModal.draft.category;
-const meta = cat === 'shopping'
-? { qty: '', unit: '', price: '' }
-: (cat === 'skills' ? { duration: '', focus: '' } : null);
-ui.taskModal.draft.subtasks.push({
-id: uid('sub'),
-title: '',
-done: false,
-meta: meta,
-items: []
-});
-renderModals();
-break;
-}
-case 'remove-draft-subtask': {
-if (!ui.taskModal) return;
-const idx = Number(actionEl.getAttribute('data-idx'));
-ui.taskModal.draft.subtasks.splice(idx, 1);
-renderModals();
-break;
-}
-case 'add-draft-nested-item': {
-if (!ui.taskModal) return;
-const sIdx = Number(actionEl.getAttribute('data-sub-idx'));
-const sub = ui.taskModal.draft.subtasks[sIdx];
-if (sub) {
-if (!Array.isArray(sub.items)) sub.items = [];
-sub.items.push({ id: uid('itm'), label: '', done: false, meta: '' });
-renderModals();
-}
-break;
-}
-case 'remove-draft-nested-item': {
-if (!ui.taskModal) return;
-const sIdx = Number(actionEl.getAttribute('data-sub-idx'));
-const iIdx = Number(actionEl.getAttribute('data-item-idx'));
-const sub = ui.taskModal.draft.subtasks[sIdx];
-if (sub && Array.isArray(sub.items)) {
-sub.items.splice(iIdx, 1);
-renderModals();
-}
-break;
-}
-// เป้าหมาย (Goals)
-case 'switch-goal-horizon': {
-ui.goalHorizon = actionEl.getAttribute('data-horizon') || 'month';
-renderApp();
-break;
-}
-case 'open-add-goal': {
-openAddGoalModal();
-break;
-}
-case 'open-edit-goal': {
-openEditGoalModal(actionEl.getAttribute('data-goal-id'));
-break;
-}
-case 'delete-goal': {
-const gid = actionEl.getAttribute('data-goal-id');
-const goal = state.goals.find(function (g) { return g.id === gid; });
-if (!goal) return;
-openConfirm({
-title: 'จัดเก็บและลบเป้าหมาย',
-message: 'ต้องการจัดเก็บและลบเป้าหมาย "' + goal.title + '" ใช่หรือไม่?',
-confirmLabel: 'ยืนยันการลบ',
-danger: true,
-onConfirm: function () {
-state.goals = state.goals.filter(function (g) { return g.id !== gid; });
-save();
-renderApp();
-showSnackbar('ลบเป้าหมายเรียบร้อยแล้ว');
-}
-});
-break;
-}
-case 'toggle-milestone': {
-const gid = actionEl.getAttribute('data-goal-id');
-const msid = actionEl.getAttribute('data-ms-id');
-const goal = state.goals.find(function (g) { return g.id === gid; });
-if (!goal || !Array.isArray(goal.milestones)) return;
-const ms = goal.milestones.find(function (m) { return m.id === msid; });
-if (!ms) return;
-ms.done = !ms.done;
-save();
-renderApp();
-showSnackbar(ms.done ? 'ทำหมุดหมายสำเร็จแล้ว' : 'ยกเลิกหมุดหมายแล้ว');
-break;
-}
-case 'close-goal-modal': {
-ui.goalModal = null;
-renderModals();
-break;
-}
-case 'select-goal-horizon': {
-if (!ui.goalModal) return;
-ui.goalModal.draft.horizon = actionEl.getAttribute('data-horizon');
-renderModals();
-break;
-}
-case 'add-goal-milestone': {
-if (!ui.goalModal) return;
-ui.goalModal.draft.milestones.push({
-id: uid('ms'),
-title: '',
-done: false,
-targetDate: ui.goalModal.draft.targetDate || dateToStr(new Date())
-});
-renderModals();
-break;
-}
-case 'remove-goal-milestone': {
-if (!ui.goalModal) return;
-const idx = Number(actionEl.getAttribute('data-idx'));
-ui.goalModal.draft.milestones.splice(idx, 1);
-renderModals();
-break;
-}
-case 'save-goal-modal': {
-saveGoalFromModal();
-break;
-}
-// เทมเพลต (Templates)
-case 'open-add-template': {
-openAddTemplateModal();
-break;
-}
-case 'open-edit-template': {
-openEditTemplateModal(actionEl.getAttribute('data-tpl-id'));
-break;
-}
-case 'delete-template': {
-const tplId = actionEl.getAttribute('data-tpl-id');
-const tpl = state.templates.find(function (t) { return t.id === tplId; });
-if (!tpl) return;
-openConfirm({
-title: 'ลบเทมเพลต',
-message: 'ต้องการลบเทมเพลต "' + tpl.name + '" ใช่หรือไม่?',
-confirmLabel: 'ลบเทมเพลต',
-danger: true,
-onConfirm: function () {
-state.templates = state.templates.filter(function (t) { return t.id !== tplId; });
-save();
-renderApp();
-showSnackbar('ลบเทมเพลตเรียบร้อยแล้ว');
-}
-});
-break;
-}
-case 'use-template': {
-const tplId = actionEl.getAttribute('data-tpl-id');
-const tpl = state.templates.find(function (t) { return t.id === tplId; });
-if (!tpl) return;
-const copiedExercises = (tpl.exercises || []).map(function (ex) {
-return {
-id: uid('ex'),
-name: ex.name,
-sets: ex.sets,
-reps: ex.reps,
-weight: ex.weight,
-restSec: ex.restSec,
-notes: ex.notes || '',
-done: false
-};
-});
-openAddTaskModal({
-title: tpl.name,
-category: 'fitness',
-templateId: tpl.id,
-exercises: copiedExercises
-});
-break;
-}
-case 'close-template-modal': {
-ui.templateModal = null;
-renderModals();
-break;
-}
-case 'select-tpl-type': {
-if (!ui.templateModal) return;
-ui.templateModal.draft.type = actionEl.getAttribute('data-type');
-renderModals();
-break;
-}
-case 'add-tpl-exercise': {
-if (!ui.templateModal) return;
-ui.templateModal.draft.exercises.push({
-name: '',
-sets: 3,
-reps: 10,
-weight: 0,
-restSec: 60,
-notes: ''
-});
-renderModals();
-break;
-}
-case 'remove-tpl-exercise': {
-if (!ui.templateModal) return;
-const idx = Number(actionEl.getAttribute('data-idx'));
-ui.templateModal.draft.exercises.splice(idx, 1);
-renderModals();
-break;
-}
-case 'save-template-modal': {
-saveTemplateFromModal();
-break;
-}
-// ตั้งค่า (Settings)
-case 'add-category': {
-const input = document.getElementById('new-category-input');
-const name = input ? input.value.trim() : ui.newCatName.trim();
-if (!name) {
-showSnackbar('กรุณากรอกชื่อหมวดหมู่', true);
-return;
-}
-state.player.customCategories.push({ id: uid('cat'), name: name });
-ui.newCatName = '';
-save();
-renderApp();
-showSnackbar('เพิ่มหมวดหมู่ "' + name + '" แล้ว');
-break;
-}
-case 'start-rename-category': {
-const cid = actionEl.getAttribute('data-cat-id');
-const cat = (state.player.customCategories || []).find(function (c) { return c.id === cid; });
-if (!cat) return;
-ui.renamingCatId = cid;
-ui.renamingCatName = cat.name;
-renderApp();
-break;
-}
-case 'cancel-rename-category': {
-ui.renamingCatId = null;
-ui.renamingCatName = '';
-renderApp();
-break;
-}
-case 'save-rename-category': {
-const cid = actionEl.getAttribute('data-cat-id');
-const input = document.getElementById('rename-cat-input');
-const nextName = input ? input.value.trim() : ui.renamingCatName.trim();
-if (!nextName) {
-showSnackbar('ชื่อหมวดหมู่ต้องไม่ว่างเปล่า', true);
-return;
-}
-const cat = (state.player.customCategories || []).find(function (c) { return c.id === cid; });
-if (cat) {
-cat.name = nextName;
-}
-ui.renamingCatId = null;
-ui.renamingCatName = '';
-save();
-renderApp();
-showSnackbar('เปลี่ยนชื่อหมวดหมู่เรียบร้อยแล้ว');
-break;
-}
-case 'delete-category': {
-const cid = actionEl.getAttribute('data-cat-id');
-const cat = (state.player.customCategories || []).find(function (c) { return c.id === cid; });
-if (!cat) return;
-openConfirm({
-title: 'ลบหมวดหมู่',
-message: 'ต้องการลบหมวดหมู่ "' + cat.name + '" ใช่หรือไม่? รายการในหมวดหมู่นี้จะถูกย้ายไปที่หมวดหมู่ส่วนตัว',
-confirmLabel: 'ลบหมวดหมู่',
-danger: true,
-onConfirm: function () {
-state.player.customCategories = state.player.customCategories.filter(function (c) { return c.id !== cid; });
-state.tasks.forEach(function (t) {
-if (t.category === cid) t.category = 'personal';
-});
-save();
-renderApp();
-showSnackbar('ลบหมวดหมู่เรียบร้อยแล้ว');
-}
-});
-break;
-}
-case 'save-daily-reminder': {
-const inp = document.getElementById('daily-reminder-input');
-state.settings.dailyReminderTime = inp ? inp.value : '';
-save();
-renderApp();
-showSnackbar('บันทึกเวลาแจ้งเตือนประจำวันแล้ว');
-break;
-}
-case 'enable-notifications': {
-if (typeof Notification === 'undefined') {
-showSnackbar('เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน', true);
-return;
-}
-Notification.requestPermission().then(function (perm) {
-state.settings.notificationsEnabled = (perm === 'granted');
-save();
-renderApp();
-if (perm === 'granted') {
-showSnackbar('เปิดใช้งานการแจ้งเตือนเรียบร้อยแล้ว');
-} else {
-showSnackbar('ไม่ได้รับอนุญาตให้แสดงการแจ้งเตือน', true);
-}
-});
-break;
-}
-case 'export-all-ics': {
-const recurringTasks = state.tasks.filter(function (t) { return t.type === 'recurring'; });
-const exportList = recurringTasks.length > 0 ? recurringTasks : state.tasks;
-if (exportList.length === 0) {
-showSnackbar('ไม่มีรายการสำหรับส่งออกเป็น .ics', true);
-return;
-}
-const icsContent = generateICS(exportList);
-downloadICS(icsContent, 'all-reminders-' + dateToStr(new Date()) + '.ics');
-showSnackbar('ส่งออกการแจ้งเตือนทั้งหมดเป็น .ics แล้ว');
-break;
-}
-case 'export-json': {
-const jsonStr = JSON.stringify(state, null, 2);
-const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
-const url = URL.createObjectURL(blob);
-const a = document.createElement('a');
-a.href = url;
-a.download = 'todo-habit-backup-' + dateToStr(new Date()) + '.json';
-document.body.appendChild(a);
-a.click();
-document.body.removeChild(a);
-setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-showSnackbar('ส่งออกข้อมูล JSON เรียบร้อยแล้ว');
-break;
-}
-case 'trigger-import-json': {
-const fileInp = document.getElementById('import-json-input');
-if (fileInp) {
-fileInp.value = '';
-fileInp.click();
-}
-break;
-}
-case 'clear-all-data': {
-// ยืนยันสองชั้นก่อนล้างข้อมูลทั้งหมด
-openConfirm({
-title: 'ล้างข้อมูลทั้งหมด (ขั้นที่ 1/2)',
-message: 'คุณแน่ใจหรือไม่ว่าต้องการล้างข้อมูลทั้งหมดในแอปนี้?',
-confirmLabel: 'ดำเนินการต่อ',
-danger: true,
-onConfirm: function () {
-setTimeout(function () {
-openConfirm({
-title: 'ยืนยันการลบถาวร (ขั้นที่ 2/2)',
-message: 'ข้อมูลรายการงาน เป้าหมาย เทมเพลต ประวัติ และสตรีคทั้งหมดจะถูกลบถาวรและไม่สามารถกู้คืนได้',
-confirmLabel: 'ยืนยันล้างข้อมูลทั้งหมด',
-danger: true,
-onConfirm: function () {
-state = {
-version: 1,
-tasks: [],
-templates: [],
-goals: [],
-history: {},
-player: {
-globalStreak: 0,
-bestGlobalStreak: 0,
-shields: 0,
-lastActiveDate: dateToStr(new Date()),
-streakAwardedDate: null,
-customCategories: []
-},
-settings: {
-dailyReminderTime: '',
-notificationsEnabled: false
-}
-};
-save();
-renderApp();
-showSnackbar('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว');
-}
-});
-}, 30);
-}
-});
-break;
-}
-// ปิดพื้นหลังโมดัล
-case 'close-modal-backdrop': {
-if (e.target === actionEl) {
-ui.taskModal = null;
-ui.goalModal = null;
-ui.templateModal = null;
-renderModals();
-}
-break;
-}
-case 'close-confirm': {
-if (e.target === actionEl || actionEl.tagName === 'BUTTON') {
-closeConfirm();
-}
-break;
-}
-case 'accept-confirm': {
-const fn = ui.confirmModal && ui.confirmModal.onConfirm;
-closeConfirm();
-if (typeof fn === 'function') fn();
-break;
-}
-}
-});
-// ซิงก์ค่าจากช่องกรอกข้อมูลเข้าสู่ร่างโมดัลแบบเรียลไทม์
-document.addEventListener('input', function (e) {
-const t = e.target;
-if (t.id === 'new-category-input') {
-ui.newCatName = t.value;
-return;
-}
-if (t.id === 'rename-cat-input') {
-ui.renamingCatName = t.value;
-return;
-}
-if (ui.taskModal) {
-const d = ui.taskModal.draft;
-const df = t.getAttribute('data-draft-field');
-if (df) {
-if (df === 'title') d.title = t.value;
-else if (df === 'notes') d.notes = t.value;
-else if (df === 'onceDate') d.schedule.onceDate = t.value;
-else if (df === 'reminderTime') d.reminderTime = t.value;
-return;
-}
-const exIdx = t.getAttribute('data-ex-idx');
-const exField = t.getAttribute('data-ex-field');
-if (exIdx !== null && exField) {
-const ex = d.exercises[Number(exIdx)];
-if (ex) {
-if (exField === 'name' || exField === 'notes') ex[exField] = t.value;
-else ex[exField] = Number(t.value);
-}
-return;
-}
-const subIdx = t.getAttribute('data-sub-idx');
-const itemIdx = t.getAttribute('data-item-idx');
-const itemField = t.getAttribute('data-item-field');
-if (subIdx !== null && itemIdx !== null && itemField) {
-const sub = d.subtasks[Number(subIdx)];
-const itm = sub && sub.items && sub.items[Number(itemIdx)];
-if (itm) {
-itm[itemField] = t.value;
-}
-return;
-}
-const subField = t.getAttribute('data-sub-field');
-if (subIdx !== null && subField) {
-const sub = d.subtasks[Number(subIdx)];
-if (sub) {
-if (subField === 'title') {
-sub.title = t.value;
-} else {
-if (!sub.meta || typeof sub.meta !== 'object') sub.meta = {};
-sub.meta[subField] = t.value;
-}
-}
-return;
-}
-}
-if (ui.goalModal) {
-const d = ui.goalModal.draft;
-const gf = t.getAttribute('data-goal-field');
-if (gf) {
-d[gf] = t.value;
-return;
-}
-const msIdx = t.getAttribute('data-ms-idx');
-const msField = t.getAttribute('data-ms-field');
-if (msIdx !== null && msField) {
-const ms = d.milestones[Number(msIdx)];
-if (ms) ms[msField] = t.value;
-return;
-}
-}
-if (ui.templateModal) {
-const d = ui.templateModal.draft;
-const tf = t.getAttribute('data-tpl-field');
-if (tf) {
-d[tf] = t.value;
-return;
-}
-const texIdx = t.getAttribute('data-tpl-ex-idx');
-const texField = t.getAttribute('data-tpl-ex-field');
-if (texIdx !== null && texField) {
-const ex = d.exercises[Number(texIdx)];
-if (ex) {
-if (texField === 'name' || texField === 'notes') ex[texField] = t.value;
-else ex[texField] = Number(t.value);
-}
-return;
-}
-}
-});
-document.addEventListener('change', function (e) {
-const t = e.target;
-// จัดการการนำเข้าไฟล์ JSON พร้อมกล่องยืนยัน
-if (t.id === 'import-json-input') {
-const file = t.files && t.files[0];
-if (!file) return;
-const reader = new FileReader();
-reader.onload = function (ev) {
-try {
-const parsed = JSON.parse(String(ev.target.result || ''));
-if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.tasks)) {
-showSnackbar('รูปแบบไฟล์ JSON ไม่ถูกต้อง', true);
-return;
-}
-openConfirm({
-title: 'ยืนยันการนำเข้าข้อมูล',
-message: 'การนำเข้าจะเขียนทับข้อมูลปัจจุบันทั้งหมดด้วยข้อมูลจากไฟล์ "' + file.name + '" ต้องการดำเนินการต่อหรือไม่?',
-confirmLabel: 'นำเข้าข้อมูล',
-danger: true,
-onConfirm: function () {
-state = {
-version: 1,
-tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
-templates: Array.isArray(parsed.templates) ? parsed.templates : [],
-goals: Array.isArray(parsed.goals) ? parsed.goals : [],
-history: parsed.history && typeof parsed.history === 'object' ? parsed.history : {},
-player: {
-globalStreak: Number(parsed.player && parsed.player.globalStreak) || 0,
-bestGlobalStreak: Number(parsed.player && parsed.player.bestGlobalStreak) || 0,
-shields: Number(parsed.player && parsed.player.shields) || 0,
-lastActiveDate: (parsed.player && parsed.player.lastActiveDate) || dateToStr(new Date()),
-streakAwardedDate: (parsed.player && parsed.player.streakAwardedDate) || null,
-customCategories: Array.isArray(parsed.player && parsed.player.customCategories)
-? parsed.player.customCategories
-: []
-},
-settings: {
-dailyReminderTime: (parsed.settings && parsed.settings.dailyReminderTime) || '',
-notificationsEnabled: Boolean(parsed.settings && parsed.settings.notificationsEnabled)
-}
-};
-syncTodayChildrenState();
-save();
-renderApp();
-showSnackbar('นำเข้าข้อมูลเรียบร้อยแล้ว');
-}
-});
-} catch (err) {
-showSnackbar('ไม่สามารถอ่านไฟล์ JSON ได้', true);
-}
-};
-reader.readAsText(file);
-return;
-}
-if (ui.taskModal) {
-const d = ui.taskModal.draft;
-const df = t.getAttribute('data-draft-field');
-if (df === 'yearly-month') {
-if (!d.schedule.monthDate) d.schedule.monthDate = { month: 1, day: 1 };
-d.schedule.monthDate.month = Number(t.value);
-} else if (df === 'yearly-day') {
-if (!d.schedule.monthDate) d.schedule.monthDate = { month: 1, day: 1 };
-d.schedule.monthDate.day = Number(t.value);
-} else if (df === 'templateId') {
-const tplId = t.value;
-d.templateId = tplId || null;
-if (tplId) {
-const tpl = state.templates.find(function (item) { return item.id === tplId; });
-if (tpl && Array.isArray(tpl.exercises)) {
-d.exercises = tpl.exercises.map(function (ex) {
-return {
-id: uid('ex'),
-name: ex.name,
-sets: ex.sets,
-reps: ex.reps,
-weight: ex.weight,
-restSec: ex.restSec,
-notes: ex.notes || '',
-done: false
-};
-});
-renderModals();
-}
-}
-}
-}
-});
-// เริ่มต้นการทำงานของแอปพลิเคชัน
-load();
-computeStreaks();
-renderApp();
-setInterval(checkRemindersTick, 30000);
-})();
+
+// เริ่มต้นแสดงผลแอปพลิเคชัน
+render();
 </script>
 </body>
 </html>
